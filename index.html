@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0916;color:var(--iv
 </style>
 <canvas id="c" aria-label="A row of rooftops at night through Seoul, Melbourne, Philadelphia, New York, Los Angeles and San Francisco that you can drag to walk along"></canvas>
 <nav class="top"><button onclick="openCard('moden')">moden</button><button onclick="openCard('about')">about</button><button onclick="openCard('hi')">contact</button><button id="snd" onclick="toggleSound()">♪ on</button></nav>
-<div class="hero"><h1>hi, i'm <em>mel</em> <span class="star" aria-hidden="true">✦</span></h1><p>lawyer turned founder · building moden</p></div>
+<div class="hero"><h1>hi, i'm <em>mel</em> <span class="star" aria-hidden="true">✦</span></h1><p>previously m&amp;a lawyer · now building MODEN</p></div>
 <div class="hint" id="hint">⟵ &nbsp;drag to walk through six cities&nbsp; ⟶</div>
 
 <style>
@@ -150,20 +150,20 @@ const CARDS = {
       <p>Now I'm building <span class="link" onclick="openCard('moden')">MODEN</span> full time: haircare for women experiencing hair loss that takes ingredient safety as seriously as the results. It launches in Q1, 2027.</p>
       <p>Things I love: K-beauty (and a good Olive Young haul), Korean BBQ, dim sum (Duddell's in Hong Kong is my favourite restaurant), leveraged stock trading, survival game shows (most recently The Devil's Plan) and interesting AI prompts.</p>
       <p>My MBTI is INTJ and I value directness, and things done efficiently and effectively.</p>
-      <p class="meta">Penn Law J.D./LL.M. · Monash · admitted in CA, NY and Australia.</p>
+      <p class="meta">Penn Law J.D./LL.M. · Monash (admitted in CA, NY and Australia)</p>
       <p class="meta"><a href="${INSTAGRAM}" target="_blank" rel="noopener">Instagram @ddd.1dd ↗</a></p></div>` },
-  hi: { k: "seoul · open 24 hours", t: "say hi", p: "Email me with fun business proposals and ideas. UGC creators that want to work with MODEN are always welcome. I'm back in Seoul for now, returning to San Francisco in Q1, 2027.",
+  hi: { k: "seoul · open 24 hours", t: "say hi", p: "Email me with fun business proposals and ideas. UGC creators that want to work with MODEN always welcome. I'm back in Seoul for now, returning to San Francisco in Q1, 2027 (catch me in whichever city).",
     h: `<a class="item" href="mailto:${EMAIL}"><b>${EMAIL}</b><span>Reach out by email</span></a>` + SOCIALS.map(([n, h, u]) => `<a class="item" href="${u}" target="_blank" rel="noopener"><b>${h} ↗</b><span>${n}</span></a>`).join("") },
-  monash: { k: "melbourne", t: "monash", p: "I grew up in Melbourne and studied law at Monash University, then was admitted as a lawyer in Australia.", h: `<span class="link" onclick="openCard('penn')">next stop: philadelphia →</span>` },
+  monash: { k: "melbourne", t: "monash", p: "I grew up in Melbourne, studied law at Monash University and was admitted as a lawyer in Australia.", h: `<span class="link" onclick="openCard('penn')">next stop: philadelphia →</span>` },
   penn: { k: "philadelphia", t: "penn law", p: "J.D. and LL.M. at the University of Pennsylvania Law School. Admitted to the bar in California and New York.", h: `<span class="link" onclick="openCard('kirkland')">next stop: new york →</span>` },
-  kirkland: { k: "new york", t: "kirkland & ellis", p: `M&A, and the start of seven years in BigLaw, mostly on ${LAW}.`, h: `<span class="link" onclick="openCard('latham')">next stop: los angeles →</span>` },
+  kirkland: { k: "new york", t: "kirkland & ellis", p: "Start of seven years in BigLaw. Specialized in M&A mostly on private equity deals representing KKR, Blackstone, Bain Capital Private Equity and more.", h: `<span class="link" onclick="openCard('latham')">next stop: los angeles →</span>` },
   latham: { k: "los angeles", t: "latham & watkins", p: "M&A, mostly on private equity deals.", h: `<span class="link" onclick="openCard('covington')">next stop: san francisco →</span>` },
   covington: { k: "san francisco", t: "covington & burling", p: "M&A, mostly on tech deals representing startups in the Bay Area. My last stop in BigLaw before building MODEN.", h: `<span class="link" onclick="openCard('moden')">what came next →</span>` },
-  resume: { k: "new york · cv", t: "resume", p: "Now: founder of MODEN. Before: M&A at Kirkland & Ellis, Latham & Watkins and Covington & Burling; founder of Supersoie. Penn Law J.D./LL.M. · Monash LL.B.",
+  resume: { k: "cv", t: "resume", p: "Now: building MODEN. Before: M&A at Kirkland & Ellis, Latham & Watkins and Covington & Burling. Penn Law J.D./LL.M. · Monash LL.B.",
     h: `<div class="item"><b>want the full resume?</b><span>ask and i'll send it over ♡</span></div><a class="go" href="${LINKEDIN}" target="_blank" rel="noopener">linkedin ↗</a>${mail("Resume request")}` },
-  moden: { k: "san francisco · launching q1 2027", t: "moden", p: "Science-backed K-beauty haircare for women with hair loss. No EDCs, no toxic chemicals — a safe and effective solution. Made in Korea.",
-    h: `<p>Formulation approved by a Scripps scientist. Launching Q1, 2027.</p><a class="go" href="${MODEN}" target="_blank" rel="noopener">modenhair.com ↗</a>` },
-  soie: { k: "los angeles · first brand", t: "supersoie", p: "A direct-to-consumer hair accessories brand I founded and ran — my first time building a brand from zero.", h: `<span class="link" onclick="openCard('moden')">what i'm building now →</span>` },
+  moden: { k: "san francisco · launching q1 2027", t: "moden", p: "Science-backed K-beauty haircare for women with hair loss. No EDCs, no toxic chemicals — a safe and effective solution. Made in Korea. Formulation approved by a Scripps scientist. Launching Q1, 2027.",
+    h: `<a class="go" href="${MODEN}" target="_blank" rel="noopener">modenhair.com ↗</a>` },
+  soie: { k: "los angeles · first brand", t: "supersoie", p: "A direct-to-consumer hair accessories brand I built and ran — my first time creating a brand from zero.", h: `<span class="link" onclick="openCard('moden')">what i'm building now →</span>` },
 };
 
 /* ---------- setup ---------- */
@@ -192,7 +192,7 @@ function build() {
     const roof = BASE + dy, cols = Math.max(2, Math.floor((w - 30 * U) / (30 * U))), rows = Math.ceil((H - roof) / (st.pitch * U)) + 1;
     const law = ["kirkland", "covington"].includes(kind), T = TOD[CITIES[ci].tod], lit = Array.from({ length: cols * rows }, () => law ? 1 : rnd() < T.lit ? 1 + (rnd() * 3 | 0) : 0);
     const pick = (a) => a[rnd() * a.length | 0];
-    const props = force ? [force] : kind === "plain" ? [pick(st.def[0]), pick(st.def[1])] : kind === "about" ? ["room"] : kind === "eats" ? ["tent"] : kind === "hi" ? ["jars"] : kind === "border" ? [] : ["chimney"];
+    const props = force ? [force] : kind === "plain" ? [pick(st.def[0]), pick(st.def[1])] : kind === "about" ? ["room"] : kind === "eats" ? ["tent"] : kind === "hi" ? [] : kind === "border" || kind === "kirkland" || kind === "covington" || kind === "latham" ? [] : ["chimney"];
     cnt[ci] = (cnt[ci] || 0) + 1;
     const base = kind === "border" ? "#2b2236" : st.pal[cnt[ci] % st.pal.length];
     B.push({ kind, ci, st, T, i, x, w, roof, cols, rows, lit, props, pts: {}, col: T.haze ? mixC(base, T.haze, T.front) : base }); x += w;
@@ -333,7 +333,7 @@ function building(b, X, t) {
     for (let row = 0; row < b.rows; row++) { const yy = y0 + row * pitch + wh + 4 * u; if (yy > H) break; ctx.moveTo(fx, yy); ctx.lineTo(fx + 56 * u, yy); ctx.moveTo(fx, yy - 10 * u); ctx.lineTo(fx + 56 * u, yy - 10 * u); ctx.moveTo(fx + (row % 2 ? 8 : 48) * u, yy); ctx.lineTo(fx + (row % 2 ? 48 : 8) * u, yy + pitch); } ctx.stroke(); }
   b.win = [x0, y0, pitch];
   b.props.forEach((p, i) => prop(p, X + (b.props.length > 1 ? (i ? b.w * .72 : b.w * .26) : b.w * .5), r, b, t));
-  const Lf = { about: room, hi: martSign, monash: monashSign, penn: pennSign, kirkland: (X, r, b) => lawWindow(X, r, b, "Kirkland & Ellis"), resume: billboard, latham: crownSign, covington: (X, r, b) => lawWindow(X, r, b, "Covington & Burling"), moden: modenSign, soie: bowSign, border: borderSign }[b.kind];
+  const Lf = { about: room, hi: martSign, monash: monashSign, penn: pennSign, kirkland: (X, r, b, t) => lawWindow(X, r, b, "Kirkland & Ellis", citicorp(X, r, b, t)), resume: billboard, latham: crownSign, covington: (X, r, b, t) => lawWindow(X, r, b, "Covington & Burling", salesforce(X, r, b, t)), moden: modenSign, soie: bowSign, border: borderSign }[b.kind];
   b.hit = Lf ? Lf(X, r, b, t) : null;
 }
 function prop(p, x, r, b, t) {
@@ -379,12 +379,28 @@ function room(X, r, b, t) {   // the rooftop room: warm light, laundry line
   [["#c6dea6", 26], ["#ff8fa3", 44], ["#f3c649", 62]].forEach(([c, dx]) => { ctx.fillStyle = c; ctx.fillRect(X + dx * u + Math.sin(t * 2 + dx) * 2, r - 52 * u, 12 * u, 16 * u); });
   return [x - rw / 2, r - rh - 14 * u, rw, rh + 14 * u];
 }
-function martSign(X, r, b, t) {
-  const u = U, x = X + b.w * .62, w = 120 * u, h = 64 * u, y = r - h - 26 * u;
-  ctx.fillStyle = "#3a3244"; ctx.fillRect(x - w / 2 + 10 * u, y + h, 4 * u, 26 * u); ctx.fillRect(x + w / 2 - 14 * u, y + h, 4 * u, 26 * u);
+function martSign(X, r, b, t) {   // a little Seoul 편의점 with its 24/7 lightbox on the roof
+  const u = U, x = X + b.w * .55, sw = 150 * u, sh = 62 * u, sy = r - sh, fb = 15 * u;
+  /* store box */
+  ctx.fillStyle = "#e9edf2"; ctx.fillRect(x - sw / 2, sy, sw, sh);
+  /* fascia: blue / white / green stripes with the hangul name */
+  ctx.fillStyle = "#2c6fd6"; ctx.fillRect(x - sw / 2, sy, sw, fb); ctx.fillStyle = "#3fae5a"; ctx.fillRect(x - sw / 2, sy + fb, sw, 3 * u); ctx.fillStyle = "#f08a24"; ctx.fillRect(x - sw / 2, sy + fb + 3 * u, sw, 2 * u);
+  ctx.fillStyle = "#fff"; ctx.font = `700 ${10.5 * u}px ${HAN}`; ctx.textAlign = "center"; ctx.fillText("편의점", x, sy + 11.5 * u);
+  /* lit glass front with shelves, a door and a fridge glow */
+  const gy = sy + fb + 9 * u, gh = r - gy - 3 * u, gx = x - sw / 2 + 8 * u, gw = sw - 16 * u;
+  glow("rgba(210,235,255,.9)", 22); ctx.fillStyle = "#f6fbff"; ctx.fillRect(gx, gy, gw, gh); ctx.shadowBlur = 0;
+  const cols = ["#ff8fa3", "#f3c649", "#7cc4ff", "#8fd694", "#ffb27a"];
+  for (let row = 0; row < 3; row++) { const yy = gy + 8 * u + row * 10 * u; ctx.fillStyle = "#c9d3de"; ctx.fillRect(gx + 4 * u, yy + 5 * u, gw * .58, 1.4 * u);
+    for (let k = 0; k < 9; k++) { ctx.fillStyle = cols[(k + row * 2) % 5]; ctx.fillRect(gx + 6 * u + k * gw * .062, yy, 4 * u, 5 * u); } }
+  ctx.fillStyle = "#cfe8ff"; ctx.fillRect(gx + gw * .66, gy + 3 * u, gw * .32, gh - 3 * u); ctx.strokeStyle = "#9fb3c8"; ctx.lineWidth = 1; ctx.strokeRect(gx + gw * .66, gy + 3 * u, gw * .32, gh - 3 * u);
+  ctx.beginPath(); ctx.moveTo(gx + gw * .82, gy + 3 * u); ctx.lineTo(gx + gw * .82, gy + gh); ctx.stroke();
+  ctx.fillStyle = "#c4ccd6"; for (let k = 1; k < 4; k++) ctx.fillRect(gx + k * gw * .165, gy, 1.2 * u, gh * .25);
+  /* 24/7 lightbox on posts above the store */
+  const w = 120 * u, h = 64 * u, post = 16 * u, y = sy - post - h;
+  ctx.fillStyle = "#3a3244"; ctx.fillRect(x - w / 2 + 10 * u, y + h, 4 * u, post); ctx.fillRect(x + w / 2 - 14 * u, y + h, 4 * u, post);
   glow("rgba(170,210,255,.9)", 26); ctx.fillStyle = "#eef5ff"; ctx.fillRect(x - w / 2, y, w, h); ctx.shadowBlur = 0; ctx.fillStyle = "#2c6fd6"; ctx.fillRect(x - w / 2, y + h - 12 * u, w, 12 * u);
   ctx.fillStyle = "#1d3f7a"; ctx.font = `${26 * u}px ${HAN}`; ctx.textAlign = "center"; ctx.fillText("24/7", x, y + 32 * u); ctx.font = `500 ${11 * u}px Inter,sans-serif`; ctx.fillStyle = "#fff"; ctx.fillText("say hi", x, y + h - 2.5 * u);
-  return [x - w / 2, y, w, h + 26 * u];
+  return [x - sw / 2, y, sw, r - y];
 }
 function monashSign(X, r, b, t) {
   const u = U, x = X + b.w / 2, w = 156 * u, h = 56 * u, y = r - h - 24 * u;
@@ -402,17 +418,58 @@ function pennSign(X, r, b, t) {
   ctx.font = `italic ${15 * u}px ${SERIF}`; ctx.fillStyle = "rgba(244,240,230,.85)"; ctx.fillText("law", x + 10 * u, top + ph + 22 * u);
   return [x - 10 * u, top - 6 * u, len + 20 * u, 136 * u];
 }
-function lawWindow(X, r, b, text) {   // gold-leaf lettering on an office window, deal binders on the roof
+function lawWindow(X, r, b, text, tower) {   // gold-leaf lettering on the office's street-level window; the tower above is the real building
   const u = U, x = X + b.w / 2; ctx.fillStyle = "#15111e"; ctx.fillRect(X + 12 * u, r + 12 * u, b.w - 24 * u, 40 * u); ctx.strokeStyle = "rgba(243,198,73,.45)"; ctx.lineWidth = 1.5; ctx.strokeRect(X + 16 * u, r + 16 * u, b.w - 32 * u, 32 * u);
   neonText(text, x, r + 41 * u, (text.length > 12 ? 21 : 25) * u, "#f3c649", `italic ${SERIF}`, .95);
-  [["#8e2b45", -54, 28], ["#c6dea6", -24, 31], ["#f3c649", 6, 34], ["#efe7d6", 36, 37]].forEach(([c, dx, h]) => { ctx.fillStyle = "#3b2a44"; ctx.fillRect(x + dx * u, r - h * u, 20 * u, h * u); ctx.fillStyle = c; ctx.fillRect(x + dx * u, r - h * u, 20 * u, 6 * u); });
-  return [X + 12 * u, r - 40 * u, b.w - 24 * u, 92 * u];
+  return [X + 12 * u, tower, b.w - 24 * u, r + 52 * u - tower];
 }
-function crownSign(X, r, b, t) {   // rooftop letters, the way LA towers sign their crowns
-  const u = U, x = X + b.w / 2, fs = 23 * u; ctx.font = `italic ${fs}px ${SERIF}`; const tw = ctx.measureText("Latham & Watkins").width, y = r - 40 * u;
-  ctx.strokeStyle = "#3a3244"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - tw / 2, r); ctx.lineTo(x - tw / 2, y - 6 * u); ctx.lineTo(x + tw / 2, y - 6 * u); ctx.lineTo(x + tw / 2, r); for (let k = 1; k < 4; k++) { ctx.moveTo(x - tw / 2 + k * tw / 4, r); ctx.lineTo(x - tw / 2 + k * tw / 4, y - 6 * u); } ctx.stroke();
+/* little lit-window speckle for tower faces: deterministic per building */
+function towerLights(x0, y0, w, h, rowH, colW, cols, seedK, pLit = .3) {
+  let q = seedK * 9301 + 49297; const R = () => ((q = (q * 9301 + 49297) % 233280) / 233280);
+  for (let yy = y0; yy < y0 + h - rowH * .6; yy += rowH) for (let xx = x0; xx < x0 + w - colW * .6; xx += colW) { const v = R(); if (v < pLit) { ctx.fillStyle = cols[(v * 97 | 0) % cols.length]; ctx.fillRect(xx + 1, yy + 1, colW - 2, Math.max(1.5, rowH * .45)); } }
+}
+function citicorp(X, r, b, t) {   // 601 Lexington Ave (Citigroup Center): banded aluminium skin, stilts, 45° slanted crown
+  const u = U, x = X + b.w / 2, tw = Math.min(b.w * .56, 130 * u), stilt = 30 * u, th = Math.min(270 * u, r - H * .2), top = r - th, wedge = tw * .62;
+  const L = x - tw / 2, R2 = x + tw / 2, bodyTop = top + wedge;
+  /* stilts: one mid-face column and the core, open plaza underneath */
+  ctx.fillStyle = "#8d93a0"; ctx.fillRect(x - 9 * u, r - stilt, 18 * u, stilt); ctx.fillStyle = "#6d7280"; ctx.fillRect(L + 4 * u, r - stilt, 10 * u, stilt); ctx.fillRect(R2 - 14 * u, r - stilt, 10 * u, stilt);
+  ctx.fillStyle = "rgba(255,226,170,.35)"; ctx.fillRect(L + 16 * u, r - stilt + 8 * u, x - L - 27 * u, stilt - 8 * u); ctx.fillRect(x + 11 * u, r - stilt + 8 * u, R2 - x - 27 * u, stilt - 8 * u);
+  /* shaft: alternating aluminium spandrels and ribbon windows */
+  ctx.fillStyle = "#b9bfca"; ctx.fillRect(L, bodyTop, tw, r - stilt - bodyTop);
+  for (let yy = bodyTop + 3 * u; yy < r - stilt - 3 * u; yy += 9 * u) { ctx.fillStyle = "#3a4560"; ctx.fillRect(L, yy, tw, 4.5 * u); }
+  ctx.save(); ctx.beginPath(); ctx.rect(L, bodyTop, tw, r - stilt - bodyTop); ctx.clip(); towerLights(L, bodyTop + 3 * u, tw, r - stilt - bodyTop, 9 * u, 9 * u, ["#ffd98f", "#fff1cf", "#cfe0ff"], 7, .22); ctx.restore();
+  ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(x + tw * .18, bodyTop, tw * .32, r - stilt - bodyTop);
+  /* the slanted crown, lit white at night */
+  ctx.beginPath(); ctx.moveTo(L, bodyTop); ctx.lineTo(L, top); ctx.lineTo(R2, bodyTop); ctx.closePath(); glow("rgba(235,240,255,.7)", 18); ctx.fillStyle = "#e9edf5"; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(120,130,150,.5)"; ctx.lineWidth = 1; ctx.beginPath(); for (let k = 1; k < 6; k++) { const yk = bodyTop - (bodyTop - top) * k / 6; ctx.moveTo(L, yk); ctx.lineTo(L + tw * (1 - k / 6), yk); } ctx.stroke();
+  return top;
+}
+function salesforce(X, r, b, t) {   // Salesforce Tower: tapered rounded obelisk, pale sunshade bands, glowing lattice crown
+  const u = U, x = X + b.w / 2, wb = Math.min(b.w * .5, 118 * u), wt = wb * .72, th = Math.min(330 * u, r - H * .14), top = r - th, crown = th * .1;
+  const half = (y) => { const k = (r - y) / th; return (wb / 2) * (1 - k) + (wt / 2) * k + Math.sin(k * Math.PI) * wb * .03; };
+  const shape = (y0, y1) => { ctx.beginPath(); ctx.moveTo(x - half(y1), y1); for (let y = y1; y >= y0; y -= 6 * u) ctx.lineTo(x - half(y), y); ctx.quadraticCurveTo(x - half(y0), y0 - 3 * u, x - half(y0) + 8 * u, y0 - 4 * u); ctx.lineTo(x + half(y0) - 8 * u, y0 - 4 * u); ctx.quadraticCurveTo(x + half(y0), y0 - 3 * u, x + half(y0), y0); for (let y = y0; y <= y1; y += 6 * u) ctx.lineTo(x + half(y), y); ctx.closePath(); };
+  /* shaft */
+  shape(top + crown, r); const g = ctx.createLinearGradient(x - wb / 2, 0, x + wb / 2, 0); g.addColorStop(0, "#9aa4b4"); g.addColorStop(.45, "#c7ced9"); g.addColorStop(1, "#7d8798"); ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.clip(); for (let yy = top + crown + 4 * u; yy < r; yy += 6 * u) { ctx.fillStyle = "rgba(40,50,72,.55)"; ctx.fillRect(x - wb, yy, wb * 2, 2.6 * u); }
+  towerLights(x - wb / 2, top + crown + 4 * u, wb, th - crown, 6 * u, 7 * u, ["#ffe6b0", "#f6fbff", "#d8e6ff"], 11, .16); ctx.restore();
+  /* crown: see-through lattice with the LED glow */
+  shape(top, top + crown); ctx.save(); ctx.clip(); glow("rgba(170,215,255,.9)", 24); ctx.fillStyle = `rgba(150,205,255,${.35 + .15 * Math.sin(t * 1.3)})`; ctx.fillRect(x - wb, top - 6 * u, wb * 2, crown + 8 * u); ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(225,235,250,.85)"; ctx.lineWidth = 1; ctx.beginPath(); for (let xx = x - wb / 2; xx < x + wb / 2; xx += 5 * u) { ctx.moveTo(xx, top - 6 * u); ctx.lineTo(xx, top + crown); } for (let yy = top; yy < top + crown; yy += 6 * u) { ctx.moveTo(x - wb, yy); ctx.lineTo(x + wb, yy); } ctx.stroke(); ctx.restore();
+  return top - 6 * u;
+}
+function crownSign(X, r, b, t) {   // 355 S Grand (Wells Fargo Center South Tower): faceted prism of red granite and smoked glass, name lettered on the crown
+  const u = U, x = X + b.w / 2, tw = Math.min(b.w * .6, 140 * u), th = Math.min(240 * u, r - H * .24), top = r - th, L = x - tw / 2;
+  /* facets, left to right: granite edge, glass, granite, centre glass, granite, glass, granite edge; outer facets step down */
+  const F = [[.1, "#7a3a33", 16], [.14, "#2b2129", 9], [.08, "#8c463c", 4], [.36, "#33262f", 0], [.08, "#6e332d", 4], [.14, "#251c24", 9], [.1, "#5f2c27", 16]];
+  let fx = L; F.forEach(([fw, c, drop], i) => { const w = fw * tw, y0 = top + drop * u; ctx.fillStyle = c; ctx.fillRect(fx, y0, w + .5, r - y0);
+    if (c.startsWith("#2") || c.startsWith("#3")) { ctx.fillStyle = "rgba(255,200,150,.08)"; for (let yy = y0 + 4 * u; yy < r; yy += 7 * u) ctx.fillRect(fx, yy, w, 1); ctx.save(); ctx.beginPath(); ctx.rect(fx, y0, w, r - y0); ctx.clip(); towerLights(fx + 1, y0 + 4 * u, w - 2, r - y0, 7 * u, 6 * u, ["#ffcf8a", "#ffe9c4"], 3 + i, .2); ctx.restore(); }
+    else { ctx.fillStyle = "rgba(0,0,0,.12)"; for (let yy = y0 + 10 * u; yy < r; yy += 22 * u) ctx.fillRect(fx, yy, w, 1.2); }
+    fx += w; });
+  /* lettered crown frame on the roof */
+  const fs = 21 * u; ctx.font = `italic ${fs}px ${SERIF}`; const lw = ctx.measureText("Latham & Watkins").width, y = top - 30 * u;
+  ctx.strokeStyle = "#3a3244"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - lw / 2, top); ctx.lineTo(x - lw / 2, y - 6 * u); ctx.lineTo(x + lw / 2, y - 6 * u); ctx.lineTo(x + lw / 2, top); for (let k = 1; k < 4; k++) { ctx.moveTo(x - lw / 2 + k * lw / 4, top); ctx.lineTo(x - lw / 2 + k * lw / 4, y - 6 * u); } ctx.stroke();
   neonText("Latham & Watkins", x, y + 12 * u, fs, "#fff4ea", `italic ${SERIF}`, .95);
-  return [x - tw / 2 - 8, y - 24 * u, tw + 16, 64 * u];
+  return [Math.min(L, x - lw / 2) - 8, y - 24 * u, Math.max(tw, lw) + 16, r - y + 24 * u];
 }
 function modenSign(X, r, b, t) {
   const u = U, x = X + b.w * .5, sw = 54 * u, sh = 190 * u, y = r - sh - 10 * u, on = Math.sin(t * 11) > .96 ? .45 : 1;
@@ -434,7 +491,7 @@ function billboard(X, r, b, t) {
   ctx.strokeStyle = "#3a3244"; ctx.lineWidth = 4 * u; ctx.beginPath(); ctx.moveTo(x - w / 3, r); ctx.lineTo(x - w / 3, y + h); ctx.moveTo(x + w / 3, r); ctx.lineTo(x + w / 3, y + h); ctx.moveTo(x - w / 3, r - 20 * u); ctx.lineTo(x + w / 3, y + h); ctx.stroke();
   ctx.fillStyle = "#0e0b15"; ctx.fillRect(x - w / 2, y, w, h); ctx.strokeStyle = "#5b506a"; ctx.lineWidth = 3; ctx.strokeRect(x - w / 2, y, w, h);
   ctx.save(); ctx.beginPath(); ctx.rect(x - w / 2 + 6, y + 6, w - 12, h - 12); ctx.clip();
-  const msg = "CV · MEL KIM · LAWYER TURNED FOUNDER · ", fs = 22 * u; ctx.font = `${fs}px ${HAN}`; const mw = ctx.measureText(msg).width, off = (t * 60 * u) % mw;
+  const msg = "CV · MEL KIM · PREVIOUSLY M&A LAWYER · NOW BUILDING MODEN · ", fs = 22 * u; ctx.font = `${fs}px ${HAN}`; const mw = ctx.measureText(msg).width, off = (t * 60 * u) % mw;
   glow("#ffb347", 12); ctx.fillStyle = "#ffb347"; ctx.textAlign = "left"; for (let k = -1; k < 3; k++) ctx.fillText(msg, x - w / 2 + 8 - off + k * mw, y + h / 2 + fs * .36); ctx.restore();
   return [x - w / 2, y, w, h + 40 * u];
 }
@@ -606,6 +663,7 @@ bubble.onclick = () => near >= 0 && openCard(B[near].kind);
 window.openCard = (id) => { sfx("open"); const c = CARDS[id]; card.innerHTML = `<button class="x" onclick="closeCard()" aria-label="close">×</button><div class="k">${c.k}</div><h2>${c.t}</h2>${c.p ? `<p>${c.p}</p>` : ""}${c.h}`; card.scrollTop = 0; card.classList.add("show"); hint.style.opacity = 0; };
 window.closeCard = () => card.classList.remove("show");
 function tag([title, line], x, y) {
+  if (!line) return; /* name-only pop-ups (water tower, palm tree, signposts…) are switched off */
   document.querySelectorAll(".tag").forEach((e) => e.remove());
   const e = document.createElement("div"); e.className = "tag glass"; e.innerHTML = `<b>${title}</b>` + (line ? `<span>${line}</span>` : "");
   e.style.left = Math.max(135, Math.min(W - 135, x)) + "px"; e.style.top = Math.max(150, y) + "px"; document.body.append(e); setTimeout(() => e.remove(), 3600);
