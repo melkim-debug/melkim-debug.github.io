@@ -125,7 +125,6 @@ const ROW = [
 ];
 const LABELS = { about: "a little more about me", hi: "say hi", monash: "monash", penn: "penn law", kirkland: "kirkland & ellis", resume: "resume", latham: "latham & watkins", covington: "covington & burling", moden: "moden", soie: "supersoie" };
 const TAGS = {
-  tent: ["seoul eats", "i rank seoul restaurants so you don't have to."],
   jars: ["onggi jars", ""],
   tank: ["water tank", ""],
   hoist: ["hills hoist", ""],
@@ -375,9 +374,6 @@ function prop(p, x, r, b, t) {
   if (p === "lights") { const x1 = x - 50 * u, x2 = x + 50 * u, y = r - 44 * u; ctx.strokeStyle = "#3a3244"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1, r); ctx.lineTo(x1, y); ctx.moveTo(x2, r); ctx.lineTo(x2, y); ctx.stroke();
     ctx.strokeStyle = "rgba(255,240,210,.4)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x1, y); ctx.quadraticCurveTo(x, y + 18 * u, x2, y); ctx.stroke();
     for (let k = 1; k < 10; k++) { const q = k / 10; ctx.fillStyle = `rgba(255,214,140,${.65 + .35 * Math.sin(t * 2 + k)})`; glow("#ffd68c", 8); ctx.beginPath(); ctx.arc(x1 + (x2 - x1) * q, y + 2 * q * (1 - q) * 18 * u + 2 * u, 2.6 * u, 0, 6.283); ctx.fill(); } ctx.shadowBlur = 0; P("lights", x, y + 8 * u); }
-  if (p === "tent") { const tw = 120 * u, cx = x + 20 * u; ctx.fillStyle = "#e46a2e"; glow("rgba(255,140,60,.9)", 30); ctx.beginPath(); ctx.moveTo(cx - tw / 2, r); ctx.lineTo(cx - tw / 2 + 14 * u, r - 70 * u); ctx.lineTo(cx + tw / 2 - 14 * u, r - 70 * u); ctx.lineTo(cx + tw / 2, r); ctx.fill(); ctx.shadowBlur = 0;
-    ctx.fillStyle = "rgba(255,226,170,.9)"; ctx.fillRect(cx - tw / 2 + 18 * u, r - 50 * u, tw - 36 * u, 40 * u); ctx.fillStyle = "#3a2232"; ctx.fillRect(cx - 20 * u, r - 26 * u, 40 * u, 5 * u); ctx.beginPath(); ctx.arc(cx - 30 * u, r - 30 * u, 7 * u, 0, 6.283); ctx.arc(cx + 30 * u, r - 30 * u, 7 * u, 0, 6.283); ctx.fill();
-    ctx.fillStyle = "#fff4e6"; ctx.font = `${13 * u}px ${HAN}`; ctx.textAlign = "center"; ctx.fillText("포장마차", cx, r - 56 * u); P("tent", cx, r - 40 * u); }
   if (p === "hoist") { const hy = r - 58 * u, rx = 44 * u, rz = 11 * u, a0 = t * .35; ctx.strokeStyle = "#b9b3c4"; ctx.lineWidth = 2.5 * u; ctx.beginPath(); ctx.moveTo(x, r); ctx.lineTo(x, hy); ctx.stroke();
     ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(220,214,230,.55)"; ctx.beginPath(); ctx.ellipse(x, hy, rx, rz, 0, 0, 6.283); ctx.stroke(); ctx.beginPath(); for (let k = 0; k < 4; k++) { const a = a0 + k * Math.PI / 2; ctx.moveTo(x, hy - 4 * u); ctx.lineTo(x + Math.cos(a) * rx, hy + Math.sin(a) * rz); } ctx.stroke();
     ["#c6dea6", "#ff8fa3", "#f3c649", "#9cb8ff", "#f4f0e6", "#ff8fa3"].forEach((c, k) => { const a = a0 + k * 1.05, px = x + Math.cos(a) * rx * .8, py = hy + Math.sin(a) * rz * .8; ctx.fillStyle = c; ctx.globalAlpha = Math.sin(a) > -.2 ? 1 : .55; ctx.fillRect(px - 5 * u, py, 10 * u, 14 * u); }); ctx.globalAlpha = 1; P("hoist", x, hy + 6 * u); }
