@@ -206,7 +206,7 @@ function build() {
     const roof = BASE + dy, cols = Math.max(2, Math.floor((w - 30 * U) / (30 * U))), rows = Math.ceil((H - roof) / (st.pitch * U)) + 1;
     const law = ["kirkland", "covington"].includes(kind), T = TOD[CITIES[ci].tod], lit = Array.from({ length: cols * rows }, () => law ? 1 : rnd() < T.lit ? 1 + (rnd() * 3 | 0) : 0);
     const pick = (a) => a[rnd() * a.length | 0];
-    const props = force ? [force] : kind === "plain" ? [pick(st.def[0]), pick(st.def[1])] : kind === "about" ? ["room"] : kind === "eats" ? ["tent"] : kind === "hi" ? [] : kind === "border" || kind === "kirkland" || kind === "covington" || kind === "latham" ? [] : ["chimney"];
+    const props = force ? [force] : kind === "plain" ? [pick(st.def[0]), pick(st.def[1])] : kind === "about" ? ["room"] : kind === "eats" ? ["tent"] : kind === "hi" ? [] : kind === "border" || kind === "penn" || kind === "kirkland" || kind === "covington" || kind === "latham" ? [] : ["chimney"];
     cnt[ci] = (cnt[ci] || 0) + 1;
     const base = kind === "border" ? "#2b2236" : st.pal[cnt[ci] % st.pal.length];
     B.push({ kind, ci, st, T, i, x, w, roof, cols, rows, lit, props, pts: {}, col: T.haze ? mixC(base, T.haze, T.front) : base }); x += w;
@@ -447,14 +447,28 @@ function monashSign(X, r, b, t) {
   neonText("Monash", x, y + 32 * u, 27 * u, "#8cc2ff", `italic ${SERIF}`); ctx.fillStyle = "rgba(244,240,230,.85)"; ctx.font = `500 ${10.5 * u}px Inter,sans-serif`; ctx.textAlign = "center"; ctx.fillText("law school · melbourne", x, y + h - 9 * u);
   return [x - w / 2, y, w, h + 24 * u];
 }
-function pennSign(X, r, b, t) {
-  const u = U, x = X + b.w * .35, top = r - 130 * u, len = 116 * u, ph = 46 * u, flap = Math.sin(t * 2.2) * 5 * u;
-  ctx.fillStyle = "#cfc8d8"; ctx.fillRect(x - 2 * u, top, 4 * u, 130 * u); ctx.beginPath(); ctx.arc(x, top, 4 * u, 0, 6.283); ctx.fill();
-  ctx.fillStyle = "#1f3a7a"; ctx.beginPath(); ctx.moveTo(x, top + 4 * u); ctx.lineTo(x + len, top + 4 * u + ph / 2 + flap); ctx.lineTo(x, top + 4 * u + ph); ctx.fill();
-  ctx.fillStyle = "#a3263a"; ctx.beginPath(); ctx.moveTo(x, top + 10 * u); ctx.lineTo(x + len - 18 * u, top + 4 * u + ph / 2 + flap * .85); ctx.lineTo(x, top + ph - 2 * u); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.font = `600 ${17 * u}px Inter,sans-serif`; ctx.textAlign = "left"; ctx.fillText("PENN", x + 8 * u, top + 4 * u + ph / 2 + 6 * u);
-  ctx.font = `italic ${15 * u}px ${SERIF}`; ctx.fillStyle = "rgba(244,240,230,.85)"; ctx.fillText("law", x + 10 * u, top + ph + 22 * u);
-  return [x - 10 * u, top - 6 * u, len + 20 * u, 136 * u];
+function pennSign(X, r, b, t) {   // Silverman Hall, Penn Law (Cope & Stewardson, 1900): English Baroque red brick, limestone trim, pedimented centre, name medallions
+  const u = U, x = X + b.w / 2, W2 = b.w, stone = "#d9cdb6", shade = "#b9ab92";
+  /* limestone quoins down both corners */
+  for (let yy = r + 2 * u, k = 0; yy < H; yy += 9 * u, k++) { const qw = (k % 2 ? 9 : 15) * u; ctx.fillStyle = k % 2 ? shade : stone; ctx.fillRect(X, yy, qw, 8 * u); ctx.fillRect(X + W2 - qw, yy, qw, 8 * u); }
+  /* limestone string courses */
+  ctx.fillStyle = stone; [r + 22 * u, r + 64 * u].forEach((yy) => ctx.fillRect(X, yy, W2, 3 * u));
+  /* name medallions (the facade is ringed with medallions of legal luminaries) */
+  for (let k = 0; k < 4; k++) { const mx = X + W2 * (.12 + k * .253); if (Math.abs(mx - x) < 50 * u) continue; ctx.fillStyle = stone; ctx.beginPath(); ctx.arc(mx, r + 12 * u, 6 * u, 0, 6.283); ctx.fill(); ctx.strokeStyle = shade; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(mx, r + 12 * u, 4 * u, 0, 6.283); ctx.stroke(); }
+  /* cornice + balustrade along the roofline */
+  ctx.fillStyle = stone; ctx.fillRect(X - 3 * u, r - 3 * u, W2 + 6 * u, 5 * u); ctx.fillRect(X, r - 16 * u, W2, 3 * u);
+  ctx.fillStyle = shade; for (let bx = X + 6 * u; bx < X + W2 - 6 * u; bx += 7 * u) { if (Math.abs(bx - x) < 52 * u) continue; ctx.beginPath(); ctx.ellipse(bx + 2 * u, r - 8 * u, 2.2 * u, 4.6 * u, 0, 0, 6.283); ctx.fill(); }
+  /* the pedimented centre bay: stone frontispiece, paired pilasters, a tall arched lit window, PENN LAW on the frieze */
+  const pw = 100 * u, L = x - pw / 2, ft = r - 30 * u, fb = r + 92 * u;
+  ctx.fillStyle = "#cdbfa4"; ctx.fillRect(L, ft, pw, fb - ft);
+  ctx.fillStyle = stone; [L + 4 * u, L + 14 * u, L + pw - 22 * u, L + pw - 12 * u].forEach((px) => { ctx.fillRect(px, ft + 18 * u, 8 * u, fb - ft - 18 * u); ctx.fillRect(px - 1.5 * u, ft + 16 * u, 11 * u, 3 * u); ctx.fillRect(px - 1.5 * u, fb - 4 * u, 11 * u, 4 * u); });
+  glow("rgba(255,205,130,.9)", 16); ctx.fillStyle = "#ffd38a"; ctx.beginPath(); ctx.moveTo(x - 15 * u, fb - 6 * u); ctx.lineTo(x - 15 * u, ft + 44 * u); ctx.arc(x, ft + 44 * u, 15 * u, Math.PI, 0); ctx.lineTo(x + 15 * u, fb - 6 * u); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(120,90,60,.55)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, ft + 29 * u); ctx.lineTo(x, fb - 6 * u); for (let yy = ft + 50 * u; yy < fb - 6 * u; yy += 12 * u) { ctx.moveTo(x - 15 * u, yy); ctx.lineTo(x + 15 * u, yy); } ctx.stroke();
+  ctx.fillStyle = shade; ctx.fillRect(L - 4 * u, ft, pw + 8 * u, 14 * u); ctx.fillStyle = "#5a2a2a"; ctx.font = `600 ${8.5 * u}px ${SERIF}`; ctx.textAlign = "center"; ctx.fillText("P E N N   L A W", x, ft + 10 * u);
+  ctx.fillStyle = stone; ctx.beginPath(); ctx.moveTo(L - 8 * u, ft); ctx.lineTo(x, ft - 30 * u); ctx.lineTo(L + pw + 8 * u, ft); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#cdbfa4"; ctx.beginPath(); ctx.moveTo(L + 6 * u, ft - 3 * u); ctx.lineTo(x, ft - 24 * u); ctx.lineTo(L + pw - 6 * u, ft - 3 * u); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = stone; ctx.beginPath(); ctx.arc(x, ft - 11 * u, 5 * u, 0, 6.283); ctx.fill(); ctx.strokeStyle = shade; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, ft - 11 * u, 3.4 * u, 0, 6.283); ctx.stroke();
+  return [L - 8 * u, ft - 32 * u, pw + 16 * u, fb - ft + 32 * u];
 }
 function lawWindow(X, r, b, text, tower) {   // gold-leaf lettering on the office's street-level window; the tower above is the real building
   const u = U, x = X + b.w / 2; ctx.fillStyle = "#15111e"; ctx.fillRect(X + 12 * u, r + 12 * u, b.w - 24 * u, 40 * u); ctx.strokeStyle = "rgba(243,198,73,.45)"; ctx.lineWidth = 1.5; ctx.strokeRect(X + 16 * u, r + 16 * u, b.w - 32 * u, 32 * u);
