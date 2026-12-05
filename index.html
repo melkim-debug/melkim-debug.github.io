@@ -646,27 +646,39 @@ addEventListener("wheel", (e) => { if (card.contains(e.target)) return; const d 
 addEventListener("resize", build);
 setTimeout(() => { if (!switched && hint.style.opacity !== "0") { hint.style.opacity = 0; setTimeout(() => { hint.textContent = "tap a window to switch its light ✦"; hint.style.opacity = 1; }, 600); } }, 7000);
 
-/* ---------- sound: a slow night-city pad and soft little clicks, all live WebAudio ---------- */
-let AC = null, OUT = null, VERB = null, nextChord = 0, nextNote = 0, chordIx = 0, soundOn = true;
+/* ---------- sound: "Silent Night" (Gruber, 1818, public domain) as a soft music box over a warm pad, all live WebAudio ---------- */
+let AC = null, OUT = null, VERB = null, nextNote = 0, noteIx = 0, soundOn = true;
 try { soundOn = localStorage.getItem("journey-sound") !== "off"; } catch (e) {}
 const NOTE = (n) => 440 * 2 ** ((n - 69) / 12);
-const CHORDS = [[45, 52, 60, 64, 67], [41, 48, 57, 60, 64], [43, 50, 59, 62, 66], [40, 47, 55, 59, 62]], BELLS = [72, 74, 76, 79, 81, 83, 86];
+const E8 = .3; /* one eighth note, in seconds (6/8 time) */
+/* melody as [midi note, length in eighths]; one bar = 6 eighths */
+const SONG = [[67,3],[69,1],[67,2],[64,6],[67,3],[69,1],[67,2],[64,6],[74,4],[74,2],[71,6],[72,4],[72,2],[67,6],
+  [69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],[69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],
+  [74,4],[74,2],[77,3],[74,1],[71,2],[72,6],[76,6],[72,3],[67,1],[64,2],[67,3],[65,1],[62,2],[60,12],[0,12]];
+/* one chord per bar: C C C C G G C C F F C C F F C C G G C C C G C C (+ rest bars) */
+const BARS = "CCCCGGCCFFCCFFCCGGCCCGCCC".split(""), CH = { C: [48, 55, 64], F: [41, 53, 57], G: [43, 50, 59] };
 function audioInit() {
   if (AC) return; AC = new (window.AudioContext || window.webkitAudioContext)();
   OUT = AC.createGain(); OUT.gain.value = soundOn ? .9 : 0; OUT.connect(AC.destination);
   VERB = AC.createConvolver(); const len = AC.sampleRate * 3.5, ir = AC.createBuffer(2, len, AC.sampleRate);
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2.8; }
-  VERB.buffer = ir; const wet = AC.createGain(); wet.gain.value = .5; VERB.connect(wet).connect(OUT); nextChord = nextNote = AC.currentTime + .1; setInterval(schedule, 120);
+  VERB.buffer = ir; const wet = AC.createGain(); wet.gain.value = .5; VERB.connect(wet).connect(OUT); nextNote = AC.currentTime + .3; setInterval(schedule, 120);
 }
 function voice(freq, t, dur, { type = "sine", vol = .05, attack = .01, dry = .5, glide = 0 } = {}) {
   const o = AC.createOscillator(), g = AC.createGain(), d = AC.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t); if (glide) o.frequency.exponentialRampToValueAtTime(freq * glide, t + dur * .6);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   o.connect(g); d.gain.value = dry; g.connect(d).connect(OUT); g.connect(VERB); o.start(t); o.stop(t + dur + .05);
 }
+let eighth = 0; /* position in the song, in eighths, for the chord track */
 function schedule() {
   const now = AC.currentTime;
-  while (nextChord < now + .5) { CHORDS[chordIx % 4].forEach((n, i) => { voice(NOTE(n), nextChord, 8.5, { type: "triangle", vol: .011, attack: 2, dry: .35 }); voice(NOTE(n) * 1.004, nextChord + .02 * i, 8.5, { vol: .009, attack: 2.6, dry: .3 }); }); chordIx++; nextChord += 7; }
-  while (nextNote < now + .5) { if (Math.random() < .45) voice(NOTE(BELLS[Math.random() * BELLS.length | 0]), nextNote, 2.2, { type: "triangle", vol: .018, dry: .45 }); nextNote += [.5, .75, 1, 1.5][Math.random() * 4 | 0]; }
+  while (nextNote < now + .5) {
+    const [n, len] = SONG[noteIx];
+    if (eighth % 6 === 0) { const bar = eighth / 6; if (bar < BARS.length - 1) CH[BARS[bar]].forEach((m, i) => { voice(NOTE(m), nextNote + i * .03, 6 * E8 + 1.5, { type: "triangle", vol: .012, attack: .5, dry: .35 }); voice(NOTE(m) * 1.004, nextNote, 6 * E8 + 1.5, { vol: .008, attack: .8, dry: .3 }); }); }
+    if (n) { const f = NOTE(n + 12), d = Math.max(1.6, len * E8 + .8); voice(f, nextNote, d, { vol: .04, attack: .005, dry: .55 }); voice(f * 2, nextNote, d * .45, { vol: .012, attack: .005, dry: .55 }); voice(f * 3.01, nextNote, .35, { vol: .006, attack: .003, dry: .6 }); }
+    nextNote += len * E8; eighth += len; noteIx++;
+    if (noteIx >= SONG.length) { noteIx = 0; eighth = 0; }
+  }
 }
 const SFX = {
   click: () => voice(1400, AC.currentTime, .06, { type: "square", vol: .02, dry: .9 }),
