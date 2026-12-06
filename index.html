@@ -958,7 +958,7 @@ function checkLetters() {
 function lightsHint() { if (++switched === 1) { hint.textContent = "lights on ✦ swipe up or down to light more"; hint.style.opacity = 1; setTimeout(() => (hint.style.opacity = 0), 2600); } }
 /* hidden things to find; progress is remembered on this device */
 const SECRETS = { moon: "moon fireworks", soie: "soie's spin", floor: "the 54th floor", photos: "the big screen", letters: "M·O·D·E·N", couple: "the rooftop couple", ramyeon: "3am ramyeon" };
-let found = new Set();   /* resets on every visit */
+let found = new Set(); try { found = new Set(JSON.parse(localStorage.getItem("mel-stars") || "[]").filter((k) => SECRETS[k])); } catch (e) {}   /* stars found are remembered on this device */
 const SCOL = ["#ff6f9c", "#ffd36e", "#c6dea6", "#b9a6ff", "#8fd3ff", "#ff9e6b", "#7ff0d8"];   /* one colour per secret, in the order they're found */
 const RAINBOW = ["#ff4f6d", "#ff9f43", "#ffe45c", "#6fe08a", "#6ab8ff"];
 function secretsBadge(pop) { const el = document.getElementById("secrets"); if (!el) return; const tot = Object.keys(SECRETS).length;
@@ -973,7 +973,7 @@ function drawComets(dt) {
     ctx.strokeStyle = g; ctx.lineWidth = 3 * c.big * Math.max(1, U); ctx.lineCap = "round"; glow(c.col, 18 * c.big); ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(tx, ty); ctx.stroke();
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(c.x, c.y, 2.6 * c.big * Math.max(1, U), 0, 6.283); ctx.fill(); ctx.restore(); }
 }
-function secret(id) { if (found.has(id) || !SECRETS[id]) return; found.add(id); try { sfx("bell"); } catch (e) {}
+function secret(id) { if (found.has(id) || !SECRETS[id]) return; found.add(id); try { localStorage.setItem("mel-stars", JSON.stringify([...found])); } catch (e) {} try { sfx("bell"); } catch (e) {}
   const tot = Object.keys(SECRETS).length;
   if (found.size < tot) { secretsBadge(true); comet(SCOL[found.size - 1], 120, 1.15); }
   else { secretsBadge(true); RAINBOW.forEach((c, k) => comet(c, 300 + k * 170, 1.5, k * 14 * U)); setTimeout(() => { try { sfx("spark"); } catch (e) {} }, 900); } }
