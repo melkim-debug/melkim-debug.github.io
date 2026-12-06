@@ -906,7 +906,7 @@ function billboardShow() {
   requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add("on"))); fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go"); sfx("spark");
   shotT = setTimeout(shotsOff, 7000);
 }
-note.addEventListener("click", (e) => { if (!e.target.closest("a")) billboardShow(); });
+note.addEventListener("click", (e) => { if (onMoon(e.clientX, e.clientY)) return launchFireworks(); if (!e.target.closest("a")) billboardShow(); });   /* the billboard can slide over the moon: a tap on the moon still sets off fireworks */
 function flyNote(dt, t) {   // the links billboard stands on the roof of the third Seoul building, lit up at the start, and scrolls with the city
   const k = mob ? .74 : .9, w = 260 * k, b = B[BILL]; if (!b || b.sx == null) { note.style.visibility = "hidden"; return; }
   note.style.visibility = "visible"; note.style.transform = `translate(${b.sx + b.w / 2 - w / 2}px, ${b.roof - 420 * k + 2 - BILL_LIFT()}px) scale(${k})`;
@@ -981,6 +981,7 @@ function secret(id) { if (found.has(id) || !SECRETS[id]) return; found.add(id); 
 let MOON = [0, 0, 0]; const sparks = [], FW = [["#ff6f9c", "#ffc3d6"], ["#ffd36e", "#fff1c4"], ["#c6dea6", "#ecffe0"], ["#b9a6ff", "#e6deff"], ["#8fd3ff", "#e2f5ff"]];
 function burst(x, y, pal) { const m = mob ? 46 : 70, sp = (mob ? 120 : 170) * (.8 + Math.random() * .5); try { sfx("pop"); } catch (e) {}
   for (let k = 0; k < m; k++) { const a = (k / m) * 6.283 + Math.random() * .1, v = sp * (.6 + Math.random() * .4); sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: .55 + Math.random() * .35, col: pal[k % 2] }); } }
+const onMoon = (x, y) => MOON[2] > 0 && NIGHT > .3 && Math.hypot(x - MOON[0], y - MOON[1]) < MOON[2] + 26;
 function launchFireworks() {   /* each firework bursts straight away in the sky: no rising trails */
   secret("moon");
   const n = mob ? 6 : 9; for (let k = 0; k < n; k++) setTimeout(() => burst(W * (.12 + Math.random() * .76), H * (.1 + Math.random() * .32), FW[Math.random() * FW.length | 0]), k * 220 + Math.random() * 120);
@@ -993,7 +994,7 @@ function drawFireworks(dt) {
   ctx.restore();
 }
 function tap(px, py) {
-  if (MOON[2] && Math.hypot(px - MOON[0], py - MOON[1]) < MOON[2] + 24) { launchFireworks(); return; }
+  if (onMoon(px, py)) { launchFireworks(); return; }
   if (nearP(px, py, pupHit, 50)) { sfx("pop"); spinT = 1; secret("soie"); for (let k = 0; k < 4; k++) hearts.push({ x: W / 2 + (k - 1.5) * 12, y: pupHit[1] - 40, t: -k * .12, p: k, s: 1 + Math.random() * .5, c: k % 2 ? "#ff8fa3" : "#ffc3cf" }); return tag(TAGS.pup, px, py - 60); }
   for (const b of B) {
     if (b.sx == null || px < b.sx - 140 || px > b.sx + b.w + 140) continue;
