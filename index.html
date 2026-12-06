@@ -39,6 +39,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0916;color:var(--iv
 .day .note .paper{background:rgba(16,12,26,.62)}
 .hero h1 .star{display:inline-block;font-size:.66em;color:var(--butter);text-shadow:0 0 12px rgba(243,198,73,.85),0 0 28px rgba(243,198,73,.45);animation:tw 3.2s ease-in-out infinite;vertical-align:.08em}
 @keyframes tw{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.3) rotate(24deg);opacity:.7}}
+.hero .cy{margin:10px 0 0 3px;font:600 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;color:rgba(244,236,216,.55);opacity:0;transition:opacity .8s}.hero .cy.show{opacity:1}.hero .cy b{font-weight:700;margin-left:4px;letter-spacing:.02em}.hero .cy .td{color:#ff7a2f}.hero .cy .tt{color:rgba(244,236,216,.85)}.hero .cy i{font-style:normal;margin:0 7px;opacity:.4}.day .hero .cy{color:rgba(29,22,38,.55)}.day .hero .cy .tt{color:rgba(29,22,38,.8)}
 .hero p{margin:6px 0 0 2px;font:italic 400 clamp(16px,1.25vw,19px)/1.3 "Instrument Serif",Georgia,serif;color:var(--dim)}
 .top{position:fixed;z-index:6;top:18px;right:24px;display:flex;gap:18px;font:400 18px "Instrument Serif",Georgia,serif;color:var(--dim)}
 .top button{all:unset;cursor:pointer;padding:6px 2px}.top button:hover,.top button:focus-visible{color:var(--ivory)}
@@ -46,7 +47,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0916;color:var(--iv
 </style>
 <canvas id="c" aria-label="A row of rooftops at night through Seoul, Melbourne, Philadelphia, New York, Los Angeles and San Francisco that you can drag to walk along"></canvas>
 <nav class="top"><button onclick="openCard('moden')">moden</button><button onclick="openCard('about')">about</button><button onclick="openCard('hi')">contact</button><button id="snd" onclick="toggleSound()">♪ on</button></nav>
-<div class="hero"><h1>hi, i'm <em>mel</em> <span class="star" aria-hidden="true">✦</span></h1><p>previously m&amp;a lawyer · now building MODEN</p></div>
+<div class="hero"><h1>hi, i'm <em>mel</em> <span class="star" aria-hidden="true">✦</span></h1><p>previously m&amp;a lawyer · now building MODEN</p><div class="cy" id="cy" aria-label="visitor count"></div></div>
 <div class="secrets" id="secrets" aria-hidden="true"></div>
 <div class="hint" id="hint">⟵ &nbsp;drag to walk through six cities&nbsp; ⟶</div>
 
@@ -151,6 +152,7 @@ const mixC = (hex, rgb, a) => { const n = parseInt(hex.slice(1), 16), r = n >> 1
 // the rooftops, left to right, as [kind, city index, forced rooftop prop]
 /* the MODEN letters start on the MODEN building in San Francisco and carry on in walking order, wrapping round into Seoul */
 const MODEN_AT = [27, 28, 29, 30, 31], BILL = 3, HIRE = 28, INTRO = 1, MODEN_KINDS = { 29: "journal", 30: "korea", 31: "clean" };   /* M neon · O hiring + the couple · D journal · E made in Korea · N no EDCs */   /* the five MODEN buildings come last in San Francisco and carry nothing but MODEN */
+const COUPLE = 25;   /* the rooftop couple sit on the building just left of Covington */
 const BARE = (i) => i === BILL || i === INTRO || i === HIRE || (MODEN_AT.includes(i) && i !== MODEN_AT[0]);   /* INTRO: 'my story starts here' sign; HIRE: the 'now hiring' board, next to MODEN */   /* BILL: the building that carries the links billboard */
 const ROW = [
   ["border", 0], ["plain", 0], ["about", 0], ["plain", 0], ["hi", 0], ["plain", 0],
@@ -389,7 +391,7 @@ function building(b, X, t) {
   if (XMAS && b.xlights) roofLights(X, r, b.w, t);
   if (b.i === INTRO) b.introHit = introSign(X, r, b, t);
   if (b.i === BILL) { const k = mob ? .74 : .9, cx = X + b.w / 2; ctx.fillStyle = "#3a3244"; [-70, 62].forEach((dx) => ctx.fillRect(cx + dx * k, r - BILL_LIFT(), 9 * k, BILL_LIFT())); ctx.fillStyle = "#4a4258"; ctx.fillRect(cx - 100 * k, r - BILL_LIFT() * .45, 200 * k, 4 * k); b.billHit = [cx - 130 * k, r - BILL_LIFT() - 10, 260 * k, BILL_LIFT() + 10]; }
-  if (b.i === MODEN_AT[0]) { capGirl(X + 36 * u, r, t); capGuy(X + 14 * u, r, t); b.coupleHit = [X, r - 48 * u, 52 * u, 64 * u]; }   /* on the M building's left corner: he takes the corner, she sits on his right */
+  if (b.i === COUPLE) { const cx = X + b.w - 54 * u; capGirl(cx + 36 * u, r, t); capGuy(cx + 14 * u, r, t); b.coupleHit = [cx, r - 48 * u, 52 * u, 64 * u]; }   /* in the corner just left of the Covington tower */
   b.props.forEach((p, i) => prop(p, X + (b.props.length > 1 ? (i ? b.w * .72 : b.w * .26) : b.w * .5), r, b, t));
   const Lf = { journal: journalProp, korea: koreaProp, clean: cleanProp, hiring: hiringBoard, about: room, hi: martSign, monash: monashSign, penn: pennSign, kirkland: (X, r, b, t) => lawWindow(X, r, b, "Kirkland & Ellis", citicorp(X, r, b, t)), resume: billboard, latham: crownSign, covington: (X, r, b, t) => lawWindow(X, r, b, "Covington & Burling", salesforce(X, r, b, t)), moden: modenSign, soie: bowSign, border: borderSign }[b.kind];
   b.hit = Lf ? Lf(X, r, b, t) : null;
@@ -1004,7 +1006,7 @@ function tap(px, py) {
   if (nearP(px, py, pupHit, 50)) { sfx("pop"); spinT = 1; secret("soie"); for (let k = 0; k < 4; k++) hearts.push({ x: W / 2 + (k - 1.5) * 12, y: pupHit[1] - 40, t: -k * .12, p: k, s: 1 + Math.random() * .5, c: k % 2 ? "#ff8fa3" : "#ffc3cf" }); return tag(TAGS.pup, px, py - 60); }
   for (const b of B) {
     if (b.sx == null || px < b.sx - 140 || px > b.sx + b.w + 140) continue;
-    if (b.i === MODEN_AT[0] && b.coupleHit && inR(px, py, b.coupleHit, 6)) { secret("couple"); sfx("pop"); for (let k = 0; k < 5; k++) hearts.push({ x: b.coupleHit[0] + 26 * U + (k - 2) * 8, y: b.coupleHit[1] + 4, t: -k * .1, p: k, s: .8 + Math.random() * .4, c: k % 2 ? "#ff8fa3" : "#ffc3cf" }); return; }
+    if (b.i === COUPLE && b.coupleHit && inR(px, py, b.coupleHit, 6)) { secret("couple"); sfx("pop"); for (let k = 0; k < 5; k++) hearts.push({ x: b.coupleHit[0] + 26 * U + (k - 2) * 8, y: b.coupleHit[1] + 4, t: -k * .1, p: k, s: .8 + Math.random() * .4, c: k % 2 ? "#ff8fa3" : "#ffc3cf" }); return; }
     if (b.i === INTRO && inR(px, py, b.introHit, 6)) return openCard("about");
     if (b.i === BILL && (inR(px, py, b.billHit, 4) || (px >= b.sx && px < b.sx + b.w && py > b.roof))) return billboardShow();   /* tapping the billboard's building shows the next photo */
     if (b.i === BILL && px >= b.sx && px < b.sx + b.w && py > b.roof - BILL_LIFT()) { billboardShow(); return; }   /* a tap on the billboard building puts Mel on the screen (again) */
@@ -1082,4 +1084,18 @@ addEventListener("pointerdown", () => { try { audioInit(); AC.resume(); } catch 
   build(); cam = ((B[INTRO].x + B[INTRO].w * .58) + (B[2].x + B[2].w * .56)) / 2 - (mob ? W * .1 : 0);   /* start between the 'my story starts here' sign and the rooftop room */ pupY = bAt(cam).roof; vel = stroll(); requestAnimationFrame(tick);
 })();
 }
+
+/* ---------- cyworld-style visitor counter: TODAY | TOTAL (Seoul date). Counts once per browser per day, only on melk1m.com ---------- */
+(async function visitors() {
+  const el = document.getElementById("cy"); if (!el) return;
+  const NS = "melk1m-com", API = "https://abacus.jasoncameron.dev";
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).replace(/-/g, "");
+  let seen = ""; try { seen = localStorage.getItem("mel-visit") || ""; } catch (e) {}
+  const live = /(^|\.)melk1m\.com$/.test(location.hostname), count = live && seen !== day;
+  const num = async (k) => { const r = await fetch(`${API}/${count ? "hit" : "get"}/${NS}/${k}`); if (r.status === 404) return 0; if (!r.ok) throw 0; return (await r.json()).value || 0; };
+  try { const [td, tt] = await Promise.all([num("d" + day), num("total")]);
+    if (count) try { localStorage.setItem("mel-visit", day); } catch (e) {}
+    el.innerHTML = `TODAY<b class="td">${td.toLocaleString()}</b><i>|</i>TOTAL<b class="tt">${tt.toLocaleString()}</b>`; el.classList.add("show"); }
+  catch (e) { el.remove(); }   /* if the counter service is down, just hide it */
+})();
 </script></body></html>
