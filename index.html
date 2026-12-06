@@ -95,9 +95,16 @@ a.item{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .note .screen .flash{position:absolute;inset:0;background:#fff;opacity:0}.note .screen .flash.go{animation:flash .5s ease-out}@keyframes flash{0%{opacity:.85}100%{opacity:0}}
 .note.flash .paper{opacity:0}
 .note.done{cursor:default}
-.note .lure{position:absolute;left:50%;top:388px;transform:translateX(-50%);white-space:nowrap;padding:5px 12px;border-radius:99px;background:#1c1530;border:1.5px solid #ff8fb2;color:#ffe3ec;font:italic 400 15px/1 "Instrument Serif",Georgia,serif;letter-spacing:.02em;box-shadow:0 0 10px rgba(255,111,156,.75),0 0 22px rgba(255,111,156,.4);animation:lure 1.4s ease-in-out infinite;pointer-events:none;transition:opacity .4s}
-.note .lure b{font-weight:400;color:#ffd36e;font-style:normal}.note .lure .c{display:none}@media (hover:hover) and (pointer:fine){.note .lure .t{display:none}.note .lure .c{display:inline}}
-@keyframes lure{0%,100%{opacity:1;transform:translateX(-50%) translateY(0)}45%{opacity:.35}50%{transform:translateX(-50%) translateY(3px)}}
+.note .lure{position:absolute;left:-150px;top:120px;width:150px;height:170px;pointer-events:auto;transition:opacity .4s}
+.note .lure .say{position:absolute;left:0;top:0;width:150px;text-align:center;transform:rotate(-7deg);font:italic 400 21px/1.05 "Instrument Serif",Georgia,serif;color:#ffe3ec;text-shadow:0 0 6px #ff6f9c,0 0 16px rgba(255,111,156,.8);animation:neon 2.6s steps(1) infinite}
+.note .lure .c{display:none}@media (hover:hover) and (pointer:fine){.note .lure .t{display:none}.note .lure .c{display:inline}}
+.note .lure svg{position:absolute;left:8px;top:52px;width:140px;height:120px;overflow:visible;filter:drop-shadow(0 0 4px #ff6f9c) drop-shadow(0 0 10px rgba(255,111,156,.7));animation:nudge 1.3s ease-in-out infinite}
+.note .lure path{fill:none;stroke:#ffd0df;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.note .lure .shaft{stroke-dasharray:190;stroke-dashoffset:190;animation:draw 2.6s ease-out infinite}.note .lure .head{opacity:0;animation:headin 2.6s steps(1) infinite}
+@keyframes draw{0%{stroke-dashoffset:190}38%,100%{stroke-dashoffset:0}}@keyframes headin{0%{opacity:0}38%{opacity:1}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+@keyframes neon{0%,100%{opacity:1}8%{opacity:.35}10%{opacity:1}14%{opacity:.5}16%{opacity:1}}
+.note .screen .flash.tease{animation:tease .7s ease-out}@keyframes tease{0%{opacity:.4}100%{opacity:0}}
 .note.flash .lure,.note.seen .lure{opacity:0;animation:none}
 .note .bulb{animation:bulb 1.1s steps(1) infinite}.note .bulb.alt{animation-delay:-.55s}@keyframes bulb{50%{opacity:.35}}
 .note .paper{position:absolute;left:30px;top:92px;width:200px;text-align:center;transition:opacity .35s;color:#fff;text-shadow:0 1px 3px rgba(20,14,40,.7)}
@@ -122,7 +129,8 @@ a.item{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
   </svg>
   <div class="crest">MEL KIM</div>
   <div class="screen"><img id="bbImg" alt=""><i class="flash"></i></div>
-  <div class="lure" id="lure"><b>✦</b> <span class="t">tap</span><span class="c">click</span> for portraits <b>✦</b></div>
+  <div class="lure" id="lure"><span class="say">psst… <span class="t">tap</span><span class="c">click</span> for<br>my portraits</span>
+    <svg viewBox="0 0 140 120" aria-hidden="true"><path class="shaft" d="M14 8 C 6 52, 40 98, 120 92"/><path class="head" d="M104 78 L 124 92 L 104 106"/></svg></div>
   <div class="paper" id="notePaper"></div>
 </div>
 </div>
@@ -1139,7 +1147,8 @@ addEventListener("pointerdown", () => { try { audioInit(); AC.resume(); } catch 
 /* ---------- start in Seoul, by the rooftop room ---------- */
 (async () => {
   try { await Promise.race([Promise.all([document.fonts.load(`34px ${HAN}`), document.fonts.load(`italic 34px ${SERIF}`), document.fonts.load("500 13px Inter")]), new Promise((r) => setTimeout(r, 1500))]); } catch (e) {}
-  secretsBadge(); if (found.has("photos")) note.classList.add("seen");   /* the flashing "tap for portraits" sign goes once they've seen the photos */
+  secretsBadge(); if (found.has("photos")) note.classList.add("seen");
+  setInterval(() => { if (note.classList.contains("seen") || note.classList.contains("flash")) return; const fl = note.querySelector(".flash"); fl.classList.remove("tease"); void fl.offsetWidth; fl.classList.add("tease"); }, 3600);   /* a little paparazzi flash on the billboard every few seconds, until they look */   /* the flashing "tap for portraits" sign goes once they've seen the photos */
   build(); cam = ((B[INTRO].x + B[INTRO].w * .58) + (B[2].x + B[2].w * .56)) / 2 - (mob ? W * .1 : 0);   /* start between the 'my story starts here' sign and the rooftop room */ pupY = bAt(cam).roof; vel = stroll(); requestAnimationFrame(tick);
 })();
 }
