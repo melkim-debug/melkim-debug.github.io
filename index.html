@@ -65,6 +65,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0916;color:var(--iv
 .card .x{all:unset;position:absolute;top:6px;right:8px;cursor:pointer;font-size:24px;color:var(--dim);width:44px;height:44px;text-align:center;line-height:44px}
 .item{display:block;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:7px;color:inherit;text-decoration:none;font-size:14px}
 a.item{display:flex;justify-content:space-between;align-items:baseline;gap:10px}a.item:hover{border-color:var(--pist)}.item b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}a.item span{flex:none}.item span{font-size:12.5px;color:var(--dim)}
+.news{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.news input{flex:1 1 180px;min-width:0;padding:9px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#f4ecd8;font:15px Inter,system-ui,sans-serif;outline:none}.news input:focus{border-color:var(--pist)}.news .go{margin:0}.newsMsg{margin-top:10px;font-size:14px;color:var(--pist);min-height:1em}
 .go{display:inline-block;margin:6px 6px 0 0;padding:7px 16px;border-radius:99px;background:var(--pist);color:#1d2a1b;font:400 17px "Instrument Serif",Georgia,serif;text-decoration:none;cursor:pointer;border:0}
 .go.ghost{background:none;color:var(--ivory);border:1px solid var(--line);font:13px Inter,sans-serif;padding:10px 14px}
 .three{display:flex;gap:8px;margin:4px 0 14px}.three div{flex:1;border-radius:14px;padding:12px 10px;background:rgba(198,222,166,.1);border:1px solid rgba(198,222,166,.25);font-size:13px;line-height:1.35;color:var(--dim)}.three b{display:block;color:var(--ivory);font:400 18px/1.1 "Instrument Serif",Georgia,serif;margin-bottom:4px}
@@ -158,7 +159,7 @@ const ROW = [
   ["border", 4], ["plain", 4, "pool"], ["latham", 4], ["plain", 4, "palm"], ["soie", 4], ["plain", 4, "pool"],
   ["border", 5], ["plain", 5, "lights"], ["covington", 5], ["moden", 5], ["plain", 5], ["plain", 5], ["plain", 5], ["plain", 5],
 ];
-const LABELS = { hiring: "now hiring", about: "a little more about me", hi: "say hi", monash: "monash", penn: "penn law", kirkland: "kirkland & ellis", resume: "deal sheet", journal: "the moden journal", korea: "made in korea", clean: "no EDCs", latham: "latham & watkins", covington: "covington & burling", moden: "moden", soie: "supersoie" };
+const LABELS = { hiring: "now hiring", about: "a little more about me", hi: "say hi", monash: "monash", penn: "penn law", kirkland: "kirkland & ellis", resume: "deal sheet", journal: "the moden journal", korea: "made in korea", clean: "no EDCs", news: "newsletter", latham: "latham & watkins", covington: "covington & burling", moden: "moden", soie: "supersoie" };
 const TAGS = {
   jars: ["onggi jars", ""],
   tank: ["water tank", ""],
@@ -200,6 +201,7 @@ const CARDS = {
     h: `${mail("Deal sheet request")}` },
   journal: { k: "moden · coming soon", t: "the moden journal", p: "Notes on building MODEN, from formulation to launch. First posts coming soon.", h: `<span class="link" onclick="openCard('korea')">next: made in korea →</span>` },
   korea: { k: "moden · fact 01", t: "made in korea", p: "MODEN is made in Korea.", h: `<span class="link" onclick="openCard('clean')">next: no EDCs →</span>` },
+  news: { k: "newsletter", t: "join the universe", p: "Occasional updates from this universe, straight to your inbox.", h: `<form class="news" onsubmit="return joinNews(event)"><input type="email" name="email" required placeholder="your email" autocomplete="email" aria-label="email address"><button class="go" type="submit">sign me up</button></form><div class="newsMsg" id="newsMsg"></div>` },
   clean: { k: "moden · fact 02", t: "no EDCs", p: "MODEN is made without EDCs or toxic chemicals, and the formulation was approved by a Scripps scientist.", h: `<a class="go" href="${MODEN}" target="_blank" rel="noopener">modenhair.com ↗</a>` },
   moden: { k: "san francisco · launching q1 2027", t: "moden", p: "Science-backed K-beauty haircare for women with hair loss. No EDCs, no toxic chemicals — a safe and effective solution. Made in Korea. Formulation approved by a Scripps scientist. Launching Q1, 2027.",
     h: `<a class="go" href="${MODEN}" target="_blank" rel="noopener">modenhair.com ↗</a>` },
@@ -471,7 +473,19 @@ function koreaProp(X, r, b, t) {   // E: a hanok pavilion on the roof: stone pli
   ctx.fillStyle = "#e9c870"; ctx.textAlign = "center"; ctx.font = `600 ${6.4 * u}px Inter,sans-serif`; ctx.fillText("MADE IN KOREA", x, by + 7.6 * u);
   return [x - ew - 8 * u, ry - rh - 8 * u, 2 * ew + 16 * u, r - ry + rh + 8 * u];
 }
+function newsBoard(X, r, b, t) {   // N: a neon newsletter billboard on tall posts, behind the conservatory
+  const u = U, x = X + b.w / 2, w = 200 * u, h = 76 * u, y = r - 200 * u;
+  ctx.fillStyle = "#3a3244"; ctx.fillRect(x - w * .32, y + h, 5 * u, r - y - h); ctx.fillRect(x + w * .32 - 5 * u, y + h, 5 * u, r - y - h); ctx.fillRect(x - w * .32, y + h + 30 * u, w * .64, 3 * u);
+  const on = .82 + .18 * Math.sin(t * 2.2);
+  glow(`rgba(255,111,156,${.7 * on})`, 26); ctx.fillStyle = "#1c1530"; ctx.beginPath(); ctx.roundRect(x - w / 2, y, w, h, 8 * u); ctx.fill(); ctx.shadowBlur = 0;
+  glow("#ff6f9c", 14); ctx.strokeStyle = `rgba(255,143,178,${on})`; ctx.lineWidth = 2.6 * u; ctx.beginPath(); ctx.roundRect(x - w / 2 + 5 * u, y + 5 * u, w - 10 * u, h - 10 * u, 5 * u); ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.textAlign = "center"; ctx.fillStyle = "rgba(244,236,216,.75)"; ctx.font = `600 ${8.5 * u}px Inter,sans-serif`; if ("letterSpacing" in ctx) ctx.letterSpacing = `${2.2 * u}px`; ctx.fillText("THE MEL KIM UNIVERSE", x, y + 25 * u); if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  glow("#ffc3d6", 10); ctx.fillStyle = "#ffe3ec"; ctx.font = `italic ${23 * u}px ${SERIF}`; ctx.fillText("get the newsletter", x, y + 51 * u); ctx.shadowBlur = 0;
+  ctx.fillStyle = "#c6dea6"; ctx.font = `500 ${8 * u}px Inter,sans-serif`; ctx.fillText(Math.sin(t * 3) > -.3 ? "TAP TO SIGN UP ✉" : "", x, y + 65 * u);
+  b.newsHit = [x - w / 2, y, w, h];
+}
 function cleanProp(X, r, b, t) {   // N: a glass conservatory on the roof, glowing, full of plants, with a brass "0 EDCs" plaque
+  newsBoard(X, r, b, t);
   const u = U * 1.15, x = X + b.w / 2, w = 112 * u, base = 10 * u, wallH = 40 * u, domeH = 40 * u, wy = r - base - wallH, L = x - w / 2;
   ctx.fillStyle = "#5b4a46"; ctx.fillRect(L - 5 * u, r - base, w + 10 * u, base); ctx.fillStyle = "rgba(0,0,0,.2)"; for (let yy = r - base + 3 * u; yy < r; yy += 3.5 * u) ctx.fillRect(L - 5 * u, yy, w + 10 * u, 1);
   const shape = () => { ctx.beginPath(); ctx.moveTo(L, r - base); ctx.lineTo(L, wy); ctx.ellipse(x, wy, w / 2, domeH, 0, Math.PI, 0); ctx.lineTo(L + w, r - base); ctx.closePath(); };
@@ -923,14 +937,23 @@ function tick(now) {
   const isDay = DAY > .6; if (isDay !== document.body.classList.contains("day")) document.body.classList.toggle("day", isDay);
   flyNote(dt, t); draw(t, dt);
   let n = -1, bd = 120 * U; B.forEach((b, i) => { if (!LABELS[b.kind]) return; const d = Math.abs(wrapd(b.x + b.w / 2 - cam)); if (d < bd) { bd = d; n = i; } });
-  if (n !== near) { near = n; if (n >= 0) { bubble.innerHTML = `${LABELS[B[n].kind]} &nbsp;<i>open</i>`; bubble.classList.add("show"); sfx("pop"); } else bubble.classList.remove("show"); }
-  if (near >= 0 && B[near].hit) { const [x, y, w] = B[near].hit; bubble.style.left = Math.max(90, Math.min(W - 90, x + w / 2)) + "px"; bubble.style.top = Math.max(120, y - 10) + "px"; }
+  if (n !== near) { near = n; if (n >= 0) { bubble.innerHTML = `${LABELS[bkind(B[n])]} &nbsp;<i>open</i>`; bubble.classList.add("show"); sfx("pop"); } else bubble.classList.remove("show"); }
+  if (near >= 0 && B[near].hit) { const [x, y, w] = B[near].newsHit || B[near].hit; bubble.style.left = Math.max(90, Math.min(W - 90, x + w / 2)) + "px"; bubble.style.top = Math.max(120, y - 10) + "px"; }
   requestAnimationFrame(tick);
 }
 
 /* ---------- cards, tags, taps ---------- */
-bubble.onclick = () => near >= 0 && openCard(B[near].kind);
+bubble.onclick = () => near >= 0 && openCard(bkind(B[near]));
+function bkind(b) { return b.kind === "clean" ? "news" : b.kind; }   /* on N the bubble points at the newsletter billboard; the conservatory itself still opens the no-EDCs card */
 let covingtonLit = false, F54 = [0, 0];   /* F54: screen spot of the tower's right edge at the 54th floor */
+window.joinNews = async (e) => {   /* each sign-up is emailed to Mel via FormSubmit */
+  e.preventDefault(); const f = e.target, m = document.getElementById("newsMsg"), btn = f.querySelector("button"), email = f.email.value.trim(); if (!email) return false;
+  btn.disabled = true; m.style.color = ""; m.textContent = "signing you up…";
+  try { const r = await fetch("https://formsubmit.co/ajax/mel@cleanlabsinc.com", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ email, _subject: "New newsletter sign-up · melk1m.com", _template: "table", _captcha: "false" }) });
+    if (!r.ok) throw 0; m.textContent = "you're on the list ✦"; f.reset(); try { sfx("bell"); } catch (x) {} }
+  catch (x) { m.style.color = "#ff8fa3"; m.textContent = "couldn't sign you up just now. try again in a moment."; }
+  btn.disabled = false; return false; };
 window.openCard = (id) => { if (id === "covington") covingtonLit = true; sfx("open"); const c = CARDS[id]; card.innerHTML = `<button class="x" onclick="closeCard()" aria-label="close">×</button><div class="k">${c.k}</div><h2>${c.t}</h2>${c.p ? `<p>${c.p}</p>` : ""}${c.h}`; card.scrollTop = 0; card.classList.add("show"); hint.style.opacity = 0; };
 window.closeCard = () => card.classList.remove("show");
 /* tapping anywhere outside an open card closes it (things that open cards still open theirs on the same tap) */
@@ -1003,6 +1026,7 @@ function tap(px, py) {
     if (b.i === BILL && (inR(px, py, b.billHit, 4) || (px >= b.sx && px < b.sx + b.w && py > b.roof))) return billboardShow();   /* tapping the billboard's building shows the next photo */
     if (b.i === BILL && px >= b.sx && px < b.sx + b.w && py > b.roof - BILL_LIFT()) { billboardShow(); return; }   /* a tap on the billboard building puts Mel on the screen (again) */
     if (b.kind === "covington" && inR(px, py, b.hit) && py < b.roof) { covingtonLit = !covingtonLit; sfx(covingtonLit ? "spark" : "click"); if (covingtonLit) secret("floor"); if (!covingtonLit) document.querySelectorAll(".tag").forEach((e) => e.remove()); if (covingtonLit) tag(["↑ 54th floor ✦", "My old office at Covington, high up in the Salesforce Tower."], F54[0] - (mob ? 0 : 20), H * .8);   /* shown low over the street, well clear of the lit floor */ return; }
+    if (b.newsHit && inR(px, py, b.newsHit, 4)) { sfx("spark"); return openCard("news"); }
     if (b.kind === "hi" && b.storeHit && inR(px, py, b.storeHit, 4)) { martOn = !martOn; martAt = martOn ? performance.now() / 1000 : 0; sfx(martOn ? "click" : "pop"); if (martOn) { secret("ramyeon"); setTimeout(() => tag(["3am in Seoul ✦", "the 편의점 never closes."], px, py - 170 * U), 900); } return; }
     if (inR(px, py, b.hit)) { if (b.kind === "border") { const c = CITIES[b.ci], f = CITIES[(b.ci + 5) % 6]; sfx("spark"); return tag([`${f.name.toLowerCase()} → ${c.name.toLowerCase()}`, ""], px, py - 30); } if (LABELS[b.kind]) return openCard(b.kind); }
     for (const [k, p] of Object.entries(b.pts)) if (TAGS[k] && nearP(px, py, p, k === "palm" || k === "lights" || k === "tent" ? 55 : 34)) { sfx(k === "tent" || k === "lights" ? "spark" : "pop"); return tag(TAGS[k], px, py - 40); }
