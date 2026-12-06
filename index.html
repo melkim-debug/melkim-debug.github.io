@@ -81,9 +81,11 @@ a.item{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 }
 </style>
 <div class="bubble" id="bubble"></div>
+<div class="blackout" id="blackout" aria-hidden="true"></div>
 <div class="card glass" id="card" role="dialog" aria-live="polite"></div>
 
 <style>
+.blackout{position:fixed;inset:0;z-index:60;pointer-events:none;background:#000;opacity:0;transition:opacity .35s}.blackout.on{opacity:.96}.blackout.flash{background:#fff;opacity:.55;transition:opacity .4s}
 .note{position:fixed;z-index:4;left:0;top:0;width:260px;height:420px;cursor:pointer;transform-origin:0 0;will-change:transform}
 .note svg{position:absolute;inset:0;width:260px;height:420px;overflow:visible;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
 .note .beamL{transform-origin:40px 410px;animation:sweepL 8s ease-in-out infinite}.note .beamR{transform-origin:220px 410px;animation:sweepR 8s ease-in-out infinite}
@@ -394,7 +396,8 @@ function building(b, X, t) {
   const pitch = (b.letter ? 38 : st.pitch) * u, wh = (b.letter ? 24 : st.wh) * u, x0 = X + 15 * u + (b.w - 30 * u - b.cols * 30 * u + 14 * u) / 2, y0 = r + (["kirkland", "covington"].includes(b.kind) ? 62 : 30) * u;
   if (st.bay && b.cols >= 3 && !b.letter) { const mid = Math.floor(b.cols / 2) - 1; ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.fillRect(x0 + mid * 30 * u - 6 * u, y0 - 6 * u, 3 * 30 * u - 2 * u, H); }
   for (let row = 0; row < b.rows; row++) for (let c = 0; c < b.cols; c++) {
-    const v = b.lit[row * b.cols + c], wx = x0 + c * 30 * u, wy = y0 + row * pitch; if (wy > H) break;
+    let v = b.lit[row * b.cols + c]; const wx = x0 + c * 30 * u, wy = y0 + row * pitch; if (wy > H) break;
+    if (finLit && (!v || v === 5)) { const hsh = ((c * 73 + row * 151 + b.i * 37) % 97) / 97; if (hsh < finLit) v = hsh < .55 ? 1 : hsh < .8 ? 3 : 2; }   /* the finale lights every window in the city */
     ctx.fillStyle = v === 0 ? (b.T.win || "rgba(10,8,18,.55)") : v === 1 ? "#ffd58a" : v === 2 ? "#cfe0ff" : v === 4 ? "#ff4f8e" : v === 5 ? "#4a5590" : "#ffc3cf";
     if (v && v !== 5 && !b.T.win) glow(ctx.fillStyle, v === 4 ? 18 : 10); ctx.fillRect(wx, wy, 16 * u, wh); ctx.shadowBlur = 0;
     if (st.trim && !b.letter) { ctx.strokeStyle = "rgba(255,248,235,.32)"; ctx.lineWidth = 1.5; ctx.strokeRect(wx - 1.5, wy - 1.5, 16 * u + 3, wh + 3); }
@@ -935,6 +938,7 @@ function draw(t, dt) {
   if (spinT > 0) spinT = Math.max(0, spinT - dt / .9); const sp = 1 - spinT, spinHop = spinT > 0 ? Math.sin(sp * Math.PI) * 26 * s : 0, spinX = spinT > 0 ? Math.cos(sp * Math.PI * 4) : 1;
   ctx.translate(0, -hop - spinHop); ctx.scale(facing * (Math.abs(spinX) < .08 ? .08 * Math.sign(spinX || 1) : spinX), 1); ctx.translate(-8 * s, 0); poodle(s, stride); ctx.restore();
   drawSpuds(dt);   /* in front of the buildings */
+  if (glows.length) { let a = 0, col = glows[glows.length - 1].col; glows.forEach((g) => (a += g.life * g.life)); ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = Math.min(.16, a * .045); ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); ctx.restore(); }   /* the fireworks' light washing over the city */
   for (let i = hearts.length - 1; i >= 0; i--) { const h = hearts[i]; h.y -= 38 * dt; h.x += Math.sin(h.t * 3 + h.p) * 14 * dt; h.t += dt; if (h.t > 1.6) { hearts.splice(i, 1); continue; }
     ctx.save(); ctx.globalAlpha = 1 - h.t / 1.6; ctx.translate(h.x, h.y); ctx.scale(h.s, h.s); ctx.fillStyle = h.c; ctx.beginPath(); ctx.moveTo(0, 4); ctx.bezierCurveTo(-9, -3, -5, -10, 0, -5); ctx.bezierCurveTo(5, -10, 9, -3, 0, 4); ctx.fill(); ctx.restore(); }
   pupHit = [W / 2, pupY - 55 * s];
@@ -964,7 +968,7 @@ function flyNote(dt, t) {   // the links billboard stands on the roof of the thi
 }
 
 let prev = performance.now();
-function tick(now) {
+function tick(now) { finTick();
   const dt = Math.min(.033, (now - prev) / 1000), t = now / 1000; prev = now;
   if (!dragging) { const want = note.classList.contains("flash") ? 0 : dir * stroll() * (card.classList.contains("show") ? .3 : 1); vel += (want - vel) * Math.min(1, dt * 1.6); cam += vel * dt; }
   const v = dragging ? dragV : vel; if (Math.abs(v) > stroll() * .2) facing = v > 0 ? 1 : -1;
@@ -1013,7 +1017,7 @@ function setWin(b, c, row, on) { if (c < 0 || c >= b.cols || row < 0 || row >= b
 function brush(w, on) { [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dc, dr]) => setWin(w.b, w.c + dc, w.row + dr, on)); checkLetters(); }
 function checkLetters() {
   const lb = B.filter((b) => b.letter); lb.forEach((b) => { const full = b.mask.every((m, i) => !m || b.lit[i] === 4); if (full && !b.letterOn) sfx("spark"); b.letterOn = full; });
-  if (!modenDone && lb.length === 5 && lb.every((b) => b.letterOn)) { modenDone = true; secret("letters"); sfx("bell"); tag(["M O D E N ✦", "you lit it up. launching Q1, 2027."], W / 2, H * .3); }
+  if (!modenDone && lb.length === 5 && lb.every((b) => b.letterOn)) { modenDone = true; secret("letters"); modenFinale(); }
 }
 function lightsHint() { if (++switched === 1) { hint.textContent = "lights on ✦ swipe up or down to light more"; hint.style.opacity = 1; setTimeout(() => (hint.style.opacity = 0), 2600); } }
 /* hidden things to find; progress is remembered on this device */
@@ -1039,8 +1043,22 @@ function secret(id) { if (found.has(id) || !SECRETS[id]) return; found.add(id); 
   else { secretsBadge(true); RAINBOW.forEach((c, k) => comet(c, 300 + k * 170, 1.5, k * 14 * U)); setTimeout(() => { try { sfx("spark"); } catch (e) {} }, 900); } }
 /* tap the moon: a burst of fireworks over the skyline */
 let MOON = [0, 0, 0]; const sparks = [], FW = [["#ff6f9c", "#ffc3d6"], ["#ffd36e", "#fff1c4"], ["#c6dea6", "#ecffe0"], ["#b9a6ff", "#e6deff"], ["#8fd3ff", "#e2f5ff"]];
-function burst(x, y, pal) { const m = mob ? 46 : 70, sp = (mob ? 120 : 170) * (.8 + Math.random() * .5); try { sfx("pop"); } catch (e) {}
-  for (let k = 0; k < m; k++) { const a = (k / m) * 6.283 + Math.random() * .1, v = sp * (.6 + Math.random() * .4); sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: .55 + Math.random() * .35, col: pal[k % 2] }); } }
+/* ---------- the MODEN finale: lights out across the city, a beat of darkness, then fireworks everywhere and every window lit ---------- */
+let FIN = 0, finLit = 0; const glows = [];
+const FIN_PAL = [["#ff4f8e", "#ffc3d6"], ["#ffd36e", "#fff3c4"], ["#c6dea6", "#ffffff"], ["#b9a6ff", "#e6ddff"], ["#8fd3ff", "#ffffff"], ["#ff9e6b", "#ffd6bd"]];
+function modenFinale() {
+  const bo = document.getElementById("blackout"); FIN = performance.now() / 1000; try { sfx("click"); } catch (e) {}
+  bo.classList.add("on");   /* lights out */
+  setTimeout(() => { bo.classList.remove("on"); bo.classList.add("flash"); setTimeout(() => bo.classList.remove("flash"), 400);
+    const n = mob ? 26 : 42; for (let k = 0; k < n; k++) setTimeout(() => burst(W * (.04 + Math.random() * .92), H * (.06 + Math.random() * .46), FIN_PAL[k % FIN_PAL.length], 1.25 + Math.random() * .6), k < 8 ? k * 70 : 560 + (k - 8) * 150 + Math.random() * 120);
+    for (let k = 0; k < 5; k++) setTimeout(() => burst(W * (.18 + k * .16), H * .2, ["#ff4f8e", "#ffe3ec"], 2), 4800 + k * 160);   /* a closing row of big pink bursts */
+  }, 1150);
+  setTimeout(() => tag(["M O D E N ✦", "you lit up the whole city. launching Q1, 2027."], W / 2, H * .3), 6600);
+}
+function finTick() { if (!FIN) { finLit = 0; return; } const e = performance.now() / 1000 - FIN; finLit = e < 1.15 ? 0 : e < 2.4 ? (e - 1.15) / 1.25 : e < 8.5 ? 1 : e < 10.5 ? 1 - (e - 8.5) / 2 : 0; if (e > 10.5) FIN = 0; }
+function burst(x, y, pal, big = 1) { const m = Math.round((mob ? 46 : 70) * Math.min(big, 1.6)), sp = (mob ? 120 : 170) * big * (.8 + Math.random() * .5); try { sfx("pop"); } catch (e) {}
+  for (let k = 0; k < m; k++) { const a = (k / m) * 6.283 + Math.random() * .1, v = sp * (.6 + Math.random() * .4); sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: .55 + Math.random() * .35, col: pal[k % 2], s: big > 1 ? 1 + (big - 1) * .8 : 1 }); }
+  if (big > 1.1) glows.push({ x, y, col: pal[0], life: 1, r: (mob ? 150 : 230) * big }); }
 const onMoon = (x, y) => MOON[2] > 0 && NIGHT > .3 && Math.hypot(x - MOON[0], y - MOON[1]) < MOON[2] + 26;
 function popGoguma(x, y) {   /* sweet potatoes pop out of the onggi jars */
   for (let k = 0; k < 7; k++) spuds.push({ x: x + (k % 3 - 1) * 18 * U, y, vx: (Math.random() - .5) * 120 * U, vy: -(220 + Math.random() * 140) * U, a: Math.random() * 6, va: (Math.random() - .5) * 8, life: 1.6, half: k % 3 === 0 });
@@ -1059,10 +1077,12 @@ function launchFireworks() {   /* each firework bursts straight away in the sky:
   const n = mob ? 6 : 9; for (let k = 0; k < n; k++) setTimeout(() => burst(W * (.12 + Math.random() * .76), H * (.1 + Math.random() * .32), FW[Math.random() * FW.length | 0]), k * 220 + Math.random() * 120);
 }
 function drawFireworks(dt) {
-  if (!sparks.length) return; dt = Math.min(dt, .05); ctx.save(); ctx.globalCompositeOperation = "lighter";
+  if (!sparks.length && !glows.length) return; dt = Math.min(dt, .05); ctx.save(); ctx.globalCompositeOperation = "lighter";
+  for (let i = glows.length - 1; i >= 0; i--) { const g = glows[i]; g.life -= dt * 1.1; if (g.life <= 0) { glows.splice(i, 1); continue; }   /* each big burst lights up the sky around it */
+    const rg = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r); rg.addColorStop(0, g.col); rg.addColorStop(1, "rgba(0,0,0,0)"); ctx.globalAlpha = .38 * g.life * g.life; ctx.fillStyle = rg; ctx.fillRect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2); }
   for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.vx *= .985; p.vy = p.vy * .985 + 90 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= p.decay * dt;
     if (p.life <= 0) { sparks.splice(i, 1); continue; } ctx.globalAlpha = Math.min(1, p.life * 1.4) * (p.life < .3 ? .6 + .4 * Math.sin(p.life * 60) : 1); ctx.fillStyle = p.col;
-    ctx.beginPath(); ctx.arc(p.x, p.y, 1.6 + p.life, 0, 6.283); ctx.fill(); ctx.globalAlpha *= .35; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .05, p.y - p.vy * .05); ctx.strokeStyle = p.col; ctx.lineWidth = 1.2; ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(p.x, p.y, (1.6 + p.life) * (p.s || 1), 0, 6.283); ctx.fill(); ctx.globalAlpha *= .35; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .05 * (p.s || 1), p.y - p.vy * .05 * (p.s || 1)); ctx.strokeStyle = p.col; ctx.lineWidth = 1.2 * (p.s || 1); ctx.stroke(); }
   ctx.restore();
 }
 function tap(px, py) {
