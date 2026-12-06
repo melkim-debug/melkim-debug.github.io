@@ -155,8 +155,8 @@ const MODEN_AT = [27, 28, 29, 30, 31], BILL = 3, HIRE = 28, INTRO = 1, MODEN_KIN
 const COUPLE = 25;   /* the rooftop couple sit on the building just left of Covington */
 const BARE = (i) => i === BILL || i === INTRO || i === HIRE || (MODEN_AT.includes(i) && i !== MODEN_AT[0]);   /* INTRO: 'my story starts here' sign; HIRE: the 'now hiring' board, next to MODEN */   /* BILL: the building that carries the links billboard */
 const ROW = [
-  ["border", 0], ["plain", 0], ["about", 0], ["plain", 0], ["hi", 0], ["plain", 0],
-  ["border", 1], ["monash", 1], ["plain", 1, "hoist"],
+  ["border", 0], ["plain", 0], ["about", 0], ["plain", 0], ["hi", 0], ["plain", 0, "jars"],
+  ["border", 1], ["monash", 1], ["plain", 1, "tipo"],
   ["border", 2], ["plain", 2, "deck"], ["penn", 2], ["plain", 2],
   ["border", 3], ["plain", 3, "wtower"], ["kirkland", 3], ["resume", 3], ["plain", 3, "wtower"],
   ["border", 4], ["plain", 4, "pool"], ["latham", 4], ["plain", 4, "palm"], ["soie", 4], ["plain", 4, "pool"],
@@ -204,6 +204,7 @@ const CARDS = {
     h: `${mail("Deal sheet request")}` },
   journal: { k: "moden · coming soon", t: "the moden journal", p: "Notes on building MODEN, from formulation to launch. First posts coming soon.", h: `<span class="link" onclick="openCard('korea')">next: made in korea →</span>` },
   korea: { k: "moden · fact 01", t: "made in korea", p: "MODEN is made in Korea.", h: `<span class="link" onclick="openCard('clean')">next: no EDCs →</span>` },
+  tipo: { k: "melbourne · eats", t: "tipo 00", p: "My favourite Italian in the Melbourne CBD: a small pasta bar on Little Bourke Street.", h: `<a class="go" href="https://tipo00.com.au" target="_blank" rel="noopener">tipo00.com.au ↗</a>` },
   news: { k: "newsletter", t: "join the universe", p: "Occasional updates from this universe, straight to your inbox.", h: `<form class="news" onsubmit="return joinNews(event)"><input type="email" name="email" required placeholder="your email" autocomplete="email" aria-label="email address"><button class="go" type="submit">sign me up</button></form><div class="newsMsg" id="newsMsg"></div>` },
   clean: { k: "moden · fact 02", t: "no EDCs", p: "MODEN is made without EDCs or toxic chemicals, and the formulation was approved by a Scripps scientist.", h: `<a class="go" href="${MODEN}" target="_blank" rel="noopener">modenhair.com ↗</a>` },
   moden: { k: "san francisco · launching q1 2027", t: "moden", p: "Science-backed K-beauty haircare for women with hair loss. No EDCs, no toxic chemicals — a safe and effective solution. Made in Korea. Formulation approved by a Scripps scientist. Launching Q1, 2027.",
@@ -358,7 +359,7 @@ function ridgesLive(id) {
 function ensure(ci) { if (!LY[ci]) { const id = CITIES[ci].id, T = TOD[CITIES[ci].tod]; LY[ci] = { far: layer(2000, FAR[id], T.haze && `rgba(${T.haze},${T.far})`), mid: layer(2600, MID[id], T.haze && `rgba(${T.haze},${T.mid})`) }; } return LY[ci]; }
 
 /* ---------- motion ---------- */
-let spinT = 0; const hearts = [];
+let spinT = 0; const hearts = [], spuds = [];
 let cam = 0, vel = 0, dir = 1, dragging = false, moved = 0, lastX = 0, lastT = 0, dragV = 0, facing = 1, stride = 0, pupY = 0, near = -1, pupHit = null;
 const stroll = () => 44 * U;
 const wrapd = (d) => ((d % WL) + WL * 1.5) % WL - WL / 2;
@@ -567,6 +568,20 @@ function prop(p, x, r, b, t) {
   if (p === "lights") { const x1 = x - 50 * u, x2 = x + 50 * u, y = r - 44 * u; ctx.strokeStyle = "#3a3244"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x1, r); ctx.lineTo(x1, y); ctx.moveTo(x2, r); ctx.lineTo(x2, y); ctx.stroke();
     ctx.strokeStyle = "rgba(255,240,210,.4)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x1, y); ctx.quadraticCurveTo(x, y + 18 * u, x2, y); ctx.stroke();
     for (let k = 1; k < 10; k++) { const q = k / 10; ctx.fillStyle = `rgba(255,214,140,${.65 + .35 * Math.sin(t * 2 + k)})`; glow("#ffd68c", 8); ctx.beginPath(); ctx.arc(x1 + (x2 - x1) * q, y + 2 * q * (1 - q) * 18 * u + 2 * u, 2.6 * u, 0, 6.283); ctx.fill(); } ctx.shadowBlur = 0; P("lights", x, y + 8 * u); }
+  if (p === "tipo") {   /* Melbourne: a rooftop lightbox for Tipo 00, the pasta bar on Little Bourke St */
+    const w = 128 * u, h = 46 * u, bx = x - w / 2, by = r - 40 * u - h;
+    ctx.fillStyle = "#3a3244"; ctx.fillRect(bx + 14 * u, by + h, 4 * u, r - by - h); ctx.fillRect(bx + w - 18 * u, by + h, 4 * u, r - by - h);
+    glow("rgba(255,214,150,.55)", 18); ctx.fillStyle = "#1f3a2e"; ctx.beginPath(); ctx.roundRect(bx, by, w, h, 5 * u); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(244,236,216,.55)"; ctx.lineWidth = 1.2 * u; ctx.beginPath(); ctx.roundRect(bx + 4 * u, by + 4 * u, w - 8 * u, h - 8 * u, 3 * u); ctx.stroke();
+    ctx.textAlign = "left"; glow("#ffe6b8", 8); ctx.fillStyle = "#fff4dc"; ctx.font = `${21 * u}px ${SERIF}`; ctx.fillText("tipo 00", bx + 12 * u, by + 26 * u); ctx.shadowBlur = 0;
+    ctx.fillStyle = "rgba(244,236,216,.7)"; ctx.font = `600 ${6.2 * u}px Inter,sans-serif`; if ("letterSpacing" in ctx) ctx.letterSpacing = `${1.2 * u}px`; ctx.fillText("PASTA BAR · MELBOURNE", bx + 12 * u, by + 38 * u); if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+    const cx = bx + w - 24 * u, cy = by + 24 * u;   /* a steaming bowl of pasta */
+    ctx.fillStyle = "#f6f1e7"; ctx.beginPath(); ctx.ellipse(cx, cy, 13 * u, 4 * u, 0, 0, 6.283); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx - 13 * u, cy); ctx.quadraticCurveTo(cx, cy + 16 * u, cx + 13 * u, cy); ctx.fill();
+    ctx.fillStyle = "#f2c14e"; ctx.beginPath(); ctx.ellipse(cx, cy - 1 * u, 10 * u, 3.4 * u, 0, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = "#d9a632"; ctx.lineWidth = 1 * u; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.ellipse(cx - 2 * u + k * 2 * u, cy - 1.5 * u, 4 * u - k * u, 1.4 * u, 0, 0, 6.283); ctx.stroke(); }
+    ctx.fillStyle = "#c8432d"; ctx.beginPath(); ctx.arc(cx + 3 * u, cy - 2 * u, 1.6 * u, 0, 6.283); ctx.fill(); ctx.fillStyle = "#6aa84f"; ctx.beginPath(); ctx.ellipse(cx - 4 * u, cy - 2.5 * u, 2 * u, 1 * u, .5, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1.2 * u; ctx.lineCap = "round"; for (let k = 0; k < 3; k++) { const ph = (t * .6 + k / 3) % 1, sx = cx + (k - 1) * 4 * u, y0 = cy - 6 * u - ph * 12 * u; ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.moveTo(sx, y0 + 4 * u); ctx.quadraticCurveTo(sx + Math.sin(t * 3 + k) * 2.5 * u, y0 + 2 * u, sx, y0); ctx.stroke(); } ctx.globalAlpha = 1;
+    P("tipo", x, by + h / 2); }
   if (p === "hoist") { const hy = r - 58 * u, rx = 44 * u, rz = 11 * u, a0 = t * .35; ctx.strokeStyle = "#b9b3c4"; ctx.lineWidth = 2.5 * u; ctx.beginPath(); ctx.moveTo(x, r); ctx.lineTo(x, hy); ctx.stroke();
     ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(220,214,230,.55)"; ctx.beginPath(); ctx.ellipse(x, hy, rx, rz, 0, 0, 6.283); ctx.stroke(); ctx.beginPath(); for (let k = 0; k < 4; k++) { const a = a0 + k * Math.PI / 2; ctx.moveTo(x, hy - 4 * u); ctx.lineTo(x + Math.cos(a) * rx, hy + Math.sin(a) * rz); } ctx.stroke();
     ["#c6dea6", "#ff8fa3", "#f3c649", "#9cb8ff", "#f4f0e6", "#ff8fa3"].forEach((c, k) => { const a = a0 + k * 1.05, px = x + Math.cos(a) * rx * .8, py = hy + Math.sin(a) * rz * .8; ctx.fillStyle = c; ctx.globalAlpha = Math.sin(a) > -.2 ? 1 : .55; ctx.fillRect(px - 5 * u, py, 10 * u, 14 * u); }); ctx.globalAlpha = 1; P("hoist", x, hy + 6 * u); }
@@ -904,6 +919,7 @@ function draw(t, dt) {
   ctx.save(); ctx.translate(W / 2, pupY - 6 * U); ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(0, 3, 40 * s, 5, 0, 0, 6.283); ctx.fill();
   if (spinT > 0) spinT = Math.max(0, spinT - dt / .9); const sp = 1 - spinT, spinHop = spinT > 0 ? Math.sin(sp * Math.PI) * 26 * s : 0, spinX = spinT > 0 ? Math.cos(sp * Math.PI * 4) : 1;
   ctx.translate(0, -hop - spinHop); ctx.scale(facing * (Math.abs(spinX) < .08 ? .08 * Math.sign(spinX || 1) : spinX), 1); ctx.translate(-8 * s, 0); poodle(s, stride); ctx.restore();
+  drawSpuds(dt);   /* in front of the buildings */
   for (let i = hearts.length - 1; i >= 0; i--) { const h = hearts[i]; h.y -= 38 * dt; h.x += Math.sin(h.t * 3 + h.p) * 14 * dt; h.t += dt; if (h.t > 1.6) { hearts.splice(i, 1); continue; }
     ctx.save(); ctx.globalAlpha = 1 - h.t / 1.6; ctx.translate(h.x, h.y); ctx.scale(h.s, h.s); ctx.fillStyle = h.c; ctx.beginPath(); ctx.moveTo(0, 4); ctx.bezierCurveTo(-9, -3, -5, -10, 0, -5); ctx.bezierCurveTo(5, -10, 9, -3, 0, 4); ctx.fill(); ctx.restore(); }
   pupHit = [W / 2, pupY - 55 * s];
@@ -986,9 +1002,9 @@ function checkLetters() {
 }
 function lightsHint() { if (++switched === 1) { hint.textContent = "lights on ✦ swipe up or down to light more"; hint.style.opacity = 1; setTimeout(() => (hint.style.opacity = 0), 2600); } }
 /* hidden things to find; progress is remembered on this device */
-const SECRETS = { moon: "moon fireworks", soie: "soie's spin", floor: "the 54th floor", photos: "the big screen", letters: "M·O·D·E·N", couple: "the rooftop couple", ramyeon: "3am ramyeon" };
+const SECRETS = { moon: "moon fireworks", soie: "soie's spin", floor: "the 54th floor", photos: "the big screen", letters: "M·O·D·E·N", couple: "the rooftop couple", ramyeon: "3am ramyeon", goguma: "goguma in the onggi" };
 let found = new Set(); try { found = new Set(JSON.parse(localStorage.getItem("mel-stars") || "[]").filter((k) => SECRETS[k])); } catch (e) {}   /* stars found are remembered on this device */
-const SCOL = ["#ff6f9c", "#ffd36e", "#c6dea6", "#b9a6ff", "#8fd3ff", "#ff9e6b", "#7ff0d8"];   /* one colour per secret, in the order they're found */
+const SCOL = ["#ff6f9c", "#ffd36e", "#c6dea6", "#b9a6ff", "#8fd3ff", "#ff9e6b", "#7ff0d8", "#f6b93b"];   /* one colour per secret, in the order they're found */
 const RAINBOW = ["#ff4f6d", "#ff9f43", "#ffe45c", "#6fe08a", "#6ab8ff"];
 function secretsBadge(pop) { const el = document.getElementById("secrets"); if (!el) return; const tot = Object.keys(SECRETS).length;
   el.innerHTML = Array.from({ length: tot }, (_, k) => k < found.size ? `<i class="on${pop && k === found.size - 1 ? " pop" : ""}" style="--c:${SCOL[k]}">✦</i>` : `<i>✦</i>`).join("");
@@ -1011,6 +1027,18 @@ let MOON = [0, 0, 0]; const sparks = [], FW = [["#ff6f9c", "#ffc3d6"], ["#ffd36e
 function burst(x, y, pal) { const m = mob ? 46 : 70, sp = (mob ? 120 : 170) * (.8 + Math.random() * .5); try { sfx("pop"); } catch (e) {}
   for (let k = 0; k < m; k++) { const a = (k / m) * 6.283 + Math.random() * .1, v = sp * (.6 + Math.random() * .4); sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: .55 + Math.random() * .35, col: pal[k % 2] }); } }
 const onMoon = (x, y) => MOON[2] > 0 && NIGHT > .3 && Math.hypot(x - MOON[0], y - MOON[1]) < MOON[2] + 26;
+function popGoguma(x, y) {   /* sweet potatoes pop out of the onggi jars */
+  for (let k = 0; k < 7; k++) spuds.push({ x: x + (k % 3 - 1) * 18 * U, y, vx: (Math.random() - .5) * 120 * U, vy: -(220 + Math.random() * 140) * U, a: Math.random() * 6, va: (Math.random() - .5) * 8, life: 1.6, half: k % 3 === 0 });
+}
+function drawSpuds(dt) {
+  for (let i = spuds.length - 1; i >= 0; i--) { const s = spuds[i]; s.vy += 520 * U * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.a += s.va * dt; s.life -= dt; if (s.life <= 0) { spuds.splice(i, 1); continue; }
+    ctx.save(); ctx.globalAlpha = Math.min(1, s.life * 2); ctx.translate(s.x, s.y); ctx.rotate(s.a); const L = 13 * U, R = 6.5 * U;
+    ctx.fillStyle = "#b04a72"; ctx.beginPath(); ctx.ellipse(0, 0, L * .78, R, 0, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-L * .6, -R * .5); ctx.lineTo(-L * 1.05, 0); ctx.lineTo(-L * .6, R * .5); ctx.fill(); ctx.beginPath(); ctx.moveTo(L * .6, -R * .45); ctx.lineTo(L * 1.0, R * .1); ctx.lineTo(L * .6, R * .55); ctx.fill();
+    ctx.strokeStyle = "rgba(255,200,220,.45)"; ctx.lineWidth = 1.2 * U; ctx.beginPath(); ctx.ellipse(-L * .1, -R * .35, L * .45, R * .35, 0, 3.6, 5.6); ctx.stroke();   /* skin sheen */
+    if (s.half) { ctx.fillStyle = "#f8c04a"; ctx.beginPath(); ctx.ellipse(L * .62, 0, R * .5, R * .9, 0, 0, 6.283); ctx.fill(); }   /* broken open: golden inside */
+    ctx.restore(); }
+}
 function launchFireworks() {   /* each firework bursts straight away in the sky: no rising trails */
   secret("moon");
   const n = mob ? 6 : 9; for (let k = 0; k < n; k++) setTimeout(() => burst(W * (.12 + Math.random() * .76), H * (.1 + Math.random() * .32), FW[Math.random() * FW.length | 0]), k * 220 + Math.random() * 120);
@@ -1036,6 +1064,8 @@ function tap(px, py) {
     if (b.newsHit && inR(px, py, b.newsHit, 4)) { sfx("spark"); return openCard("news"); }
     if (b.kind === "hi" && b.storeHit && inR(px, py, b.storeHit, 4)) { martOn = !martOn; martAt = martOn ? performance.now() / 1000 : 0; sfx(martOn ? "click" : "pop"); if (martOn) { secret("ramyeon"); setTimeout(() => tag(["3am in Seoul ✦", "the 편의점 never closes."], px, py - 170 * U), 900); } return; }
     if (inR(px, py, b.hit)) { if (b.kind === "border") { const c = CITIES[b.ci], f = CITIES[(b.ci + 5) % 6]; sfx("spark"); return tag([`${f.name.toLowerCase()} → ${c.name.toLowerCase()}`, ""], px, py - 30); } if (LABELS[b.kind]) return openCard(b.kind); }
+    if (b.pts.jars && nearP(px, py, b.pts.jars, 40)) { sfx("pop"); popGoguma(b.pts.jars[0], b.pts.jars[1] - 8 * U); secret("goguma"); setTimeout(() => tag(["onggi jars ✦", "fresh goguma, still warm."], px, py - 150 * U), 900); return; }
+    if (b.pts.tipo && nearP(px, py, b.pts.tipo, 70)) { sfx("spark"); return openCard("tipo"); }
     for (const [k, p] of Object.entries(b.pts)) if (TAGS[k] && nearP(px, py, p, k === "palm" || k === "lights" || k === "tent" ? 55 : 34)) { sfx(k === "tent" || k === "lights" ? "spark" : "pop"); return tag(TAGS[k], px, py - 40); }
     if (px >= b.sx && px < b.sx + b.w && py > b.roof && b.win) {   // one tap switches a little cluster of five windows
       const w = winAt(px, py); if (w && w.b === b) {
