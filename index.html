@@ -978,18 +978,15 @@ function secret(id) { if (found.has(id) || !SECRETS[id]) return; found.add(id); 
   if (found.size < tot) { secretsBadge(true); comet(SCOL[found.size - 1], 120, 1.15); }
   else { secretsBadge(true); RAINBOW.forEach((c, k) => comet(c, 300 + k * 170, 1.5, k * 14 * U)); setTimeout(() => { try { sfx("spark"); } catch (e) {} }, 900); } }
 /* tap the moon: a burst of fireworks over the skyline */
-let MOON = [0, 0, 0]; const rockets = [], sparks = [], FW = [["#ff6f9c", "#ffc3d6"], ["#ffd36e", "#fff1c4"], ["#c6dea6", "#ecffe0"], ["#b9a6ff", "#e6deff"], ["#8fd3ff", "#e2f5ff"]];
-function launchFireworks() {
+let MOON = [0, 0, 0]; const sparks = [], FW = [["#ff6f9c", "#ffc3d6"], ["#ffd36e", "#fff1c4"], ["#c6dea6", "#ecffe0"], ["#b9a6ff", "#e6deff"], ["#8fd3ff", "#e2f5ff"]];
+function burst(x, y, pal) { const m = mob ? 46 : 70, sp = (mob ? 120 : 170) * (.8 + Math.random() * .5); try { sfx("pop"); } catch (e) {}
+  for (let k = 0; k < m; k++) { const a = (k / m) * 6.283 + Math.random() * .1, v = sp * (.6 + Math.random() * .4); sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: .55 + Math.random() * .35, col: pal[k % 2] }); } }
+function launchFireworks() {   /* each firework bursts straight away in the sky: no rising trails */
   secret("moon");
-  const n = mob ? 6 : 9; for (let k = 0; k < n; k++) setTimeout(() => {
-    const x = W * (.12 + Math.random() * .76), ty = H * (.12 + Math.random() * .3); rockets.push({ x, y: H * .8, vx: (Math.random() - .5) * 30, vy: -(H * .8 - ty) * 1.5, ty, pal: FW[Math.random() * FW.length | 0] }); }, k * 260 + Math.random() * 160);
+  const n = mob ? 6 : 9; for (let k = 0; k < n; k++) setTimeout(() => burst(W * (.12 + Math.random() * .76), H * (.1 + Math.random() * .32), FW[Math.random() * FW.length | 0]), k * 220 + Math.random() * 120);
 }
 function drawFireworks(dt) {
-  if (!rockets.length && !sparks.length) return; dt = Math.min(dt, .05); ctx.save(); ctx.globalCompositeOperation = "lighter";
-  for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.x += r.vx * dt; r.y += r.vy * dt; r.vy *= .985;
-    ctx.fillStyle = "rgba(255,240,210,.9)"; ctx.beginPath(); ctx.arc(r.x, r.y, 1.8, 0, 6.283); ctx.fill(); ctx.fillStyle = "rgba(255,200,140,.35)"; ctx.fillRect(r.x - .8, r.y, 1.6, 14);
-    if (r.y <= r.ty) { rockets.splice(i, 1); const m = mob ? 46 : 70, sp = (mob ? 120 : 170) * (.8 + Math.random() * .5); try { sfx("pop"); } catch (e) {}
-      for (let k = 0; k < m; k++) { const a = (k / m) * 6.283 + Math.random() * .1, v = sp * (.6 + Math.random() * .4); sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, decay: .55 + Math.random() * .35, col: r.pal[k % 2] }); } } }
+  if (!sparks.length) return; dt = Math.min(dt, .05); ctx.save(); ctx.globalCompositeOperation = "lighter";
   for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.vx *= .985; p.vy = p.vy * .985 + 90 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= p.decay * dt;
     if (p.life <= 0) { sparks.splice(i, 1); continue; } ctx.globalAlpha = Math.min(1, p.life * 1.4) * (p.life < .3 ? .6 + .4 * Math.sin(p.life * 60) : 1); ctx.fillStyle = p.col;
     ctx.beginPath(); ctx.arc(p.x, p.y, 1.6 + p.life, 0, 6.283); ctx.fill(); ctx.globalAlpha *= .35; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .05, p.y - p.vy * .05); ctx.strokeStyle = p.col; ctx.lineWidth = 1.2; ctx.stroke(); }
