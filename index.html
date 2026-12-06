@@ -474,7 +474,7 @@ function koreaProp(X, r, b, t) {   // E: a hanok pavilion on the roof: stone pli
   return [x - ew - 8 * u, ry - rh - 8 * u, 2 * ew + 16 * u, r - ry + rh + 8 * u];
 }
 function newsBoard(X, r, b, t) {   // N: a neon newsletter billboard on tall posts, behind the conservatory
-  const u = U, x = X + b.w / 2, w = 200 * u, h = 76 * u, y = r - 200 * u;
+  const u = U, x = X + b.w / 2, w = 200 * u, h = 76 * u, y = r - 182 * u;
   ctx.fillStyle = "#3a3244"; ctx.fillRect(x - w * .32, y + h, 5 * u, r - y - h); ctx.fillRect(x + w * .32 - 5 * u, y + h, 5 * u, r - y - h); ctx.fillRect(x - w * .32, y + h + 30 * u, w * .64, 3 * u);
   const on = .82 + .18 * Math.sin(t * 2.2);
   glow(`rgba(255,111,156,${.7 * on})`, 26); ctx.fillStyle = "#1c1530"; ctx.beginPath(); ctx.roundRect(x - w / 2, y, w, h, 8 * u); ctx.fill(); ctx.shadowBlur = 0;
@@ -484,26 +484,8 @@ function newsBoard(X, r, b, t) {   // N: a neon newsletter billboard on tall pos
   ctx.fillStyle = "#c6dea6"; ctx.font = `500 ${8 * u}px Inter,sans-serif`; ctx.fillText(Math.sin(t * 3) > -.3 ? "TAP TO SIGN UP ✉" : "", x, y + 65 * u);
   b.newsHit = [x - w / 2, y, w, h];
 }
-function cleanProp(X, r, b, t) {   // N: a glass conservatory on the roof, glowing, full of plants, with a brass "0 EDCs" plaque
-  newsBoard(X, r, b, t);
-  const u = U * 1.15, x = X + b.w / 2, w = 112 * u, base = 10 * u, wallH = 40 * u, domeH = 40 * u, wy = r - base - wallH, L = x - w / 2;
-  ctx.fillStyle = "#5b4a46"; ctx.fillRect(L - 5 * u, r - base, w + 10 * u, base); ctx.fillStyle = "rgba(0,0,0,.2)"; for (let yy = r - base + 3 * u; yy < r; yy += 3.5 * u) ctx.fillRect(L - 5 * u, yy, w + 10 * u, 1);
-  const shape = () => { ctx.beginPath(); ctx.moveTo(L, r - base); ctx.lineTo(L, wy); ctx.ellipse(x, wy, w / 2, domeH, 0, Math.PI, 0); ctx.lineTo(L + w, r - base); ctx.closePath(); };
-  shape(); const gg = ctx.createRadialGradient(x, wy + 10 * u, 6 * u, x, wy, w * .7); gg.addColorStop(0, "rgba(255,236,170,.95)"); gg.addColorStop(.55, "rgba(170,220,160,.75)"); gg.addColorStop(1, "rgba(80,130,110,.7)");
-  glow("rgba(200,240,170,.6)", 18); ctx.fillStyle = gg; ctx.fill(); ctx.shadowBlur = 0;
-  ctx.save(); shape(); ctx.clip();
-  const leaf = (lx, ly, len, ang, col) => { ctx.save(); ctx.translate(lx, ly); ctx.rotate(ang); ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(len / 2, 0, len / 2, len * .16, 0, 0, 6.283); ctx.fill(); ctx.restore(); };
-  [[-.32, 1], [.0, 1.25], [.3, .95]].forEach(([d, sc], i) => { const px = x + d * w, py = r - base, sw = Math.sin(t * 1.1 + i) * .05;   /* palms and ferns inside */
-    ctx.strokeStyle = "#3d5a3a"; ctx.lineWidth = 2.2 * u; ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(px + 3 * u, py - 24 * u * sc, px, py - 40 * u * sc); ctx.stroke();
-    for (let k = 0; k < 7; k++) leaf(px, py - 40 * u * sc, 22 * u * sc, -Math.PI + k * (Math.PI / 6) + sw, k % 2 ? "#2f6a46" : "#3f7a4e"); });
-  for (let k = 0; k < 9; k++) leaf(L + 8 * u + k * 12 * u, r - base - 2 * u, 14 * u, -1.2 - (k % 3) * .5, "#4c8a55");
-  ctx.strokeStyle = "rgba(245,245,235,.75)"; ctx.lineWidth = 1.4; ctx.beginPath();            /* mullions and dome ribs */
-  for (let xx = L; xx <= L + w + 1; xx += w / 8) { ctx.moveTo(xx, r - base); ctx.lineTo(xx, wy); } ctx.moveTo(L, wy); ctx.lineTo(L + w, wy); ctx.moveTo(L, wy + wallH / 2); ctx.lineTo(L + w, wy + wallH / 2);
-  for (let k = 1; k < 8; k++) { const a = Math.PI + k * Math.PI / 8; ctx.moveTo(x + Math.cos(a) * w / 2, wy + Math.sin(a) * domeH); ctx.lineTo(x, wy - domeH); } ctx.ellipse(x, wy, w * .32, domeH * .64, 0, Math.PI, 0); ctx.stroke(); ctx.restore();
-  ctx.strokeStyle = "#e9e4d8"; ctx.lineWidth = 2; shape(); ctx.stroke();
-  ctx.fillStyle = "#d8c28a"; ctx.beginPath(); ctx.arc(x, wy - domeH - 3 * u, 3 * u, 0, 6.283); ctx.fill(); ctx.fillRect(x - 1 * u, wy - domeH - 10 * u, 2 * u, 7 * u);   /* finial */
-  ctx.fillStyle = "#b08a3e"; ctx.beginPath(); ctx.roundRect(x - 18 * u, r - base - 1 * u, 36 * u, 11 * u, 2 * u); ctx.fill(); ctx.fillStyle = "#2a2230"; ctx.textAlign = "center"; ctx.font = `700 ${6.6 * u}px Inter,sans-serif`; ctx.fillText("0 EDCs", x, r - base + 7.4 * u);
-  return [L - 6 * u, wy - domeH - 12 * u, w + 12 * u, r - wy + domeH + 12 * u];
+function cleanProp(X, r, b, t) {   // N: just the newsletter billboard (the conservatory was removed)
+  newsBoard(X, r, b, t); return b.newsHit;
 }
 function hiringBoard(X, r, b, t) {   // a rooftop 'now hiring' corkboard: blinking pink neon, pinned job notes, and a tear-off 'get in touch' flyer
   const u = U, x = X + b.w * .6, bw = 178 * u, bh = 104 * u, by = r - 22 * u - bh, L = x - bw / 2;
