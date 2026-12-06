@@ -951,7 +951,7 @@ window.joinNews = async (e) => {   /* each sign-up is emailed to Mel via FormSub
   btn.disabled = true; m.style.color = ""; m.textContent = "signing you up…";
   try { const r = await fetch("https://formsubmit.co/ajax/mel@cleanlabsinc.com", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ email, _subject: "New newsletter sign-up · melk1m.com", _template: "table", _captcha: "false" }) });
-    if (!r.ok) throw 0; m.textContent = "you're on the list ✦"; f.reset(); try { sfx("bell"); } catch (x) {} }
+    const j = await r.json().catch(() => ({})); if (!r.ok || String(j.success) !== "true") throw 0; m.textContent = "you're on the list ✦"; f.reset(); try { sfx("bell"); } catch (x) {} }
   catch (x) { m.style.color = "#ff8fa3"; m.textContent = "couldn't sign you up just now. try again in a moment."; }
   btn.disabled = false; return false; };
 window.openCard = (id) => { if (id === "covington") covingtonLit = true; sfx("open"); const c = CARDS[id]; card.innerHTML = `<button class="x" onclick="closeCard()" aria-label="close">×</button><div class="k">${c.k}</div><h2>${c.t}</h2>${c.p ? `<p>${c.p}</p>` : ""}${c.h}`; card.scrollTop = 0; card.classList.add("show"); hint.style.opacity = 0; };
