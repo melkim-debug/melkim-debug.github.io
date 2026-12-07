@@ -212,7 +212,7 @@ const CARDS = {
   hiring: { k: "seoul · now hiring", t: "now hiring ✦", p: "MODEN is hiring. Right now I'm looking for:",
     h: `<div class="item"><b>Model</b><span>for the brand</span></div><div class="item"><b>TikTok UGC creators</b><span>content for MODEN on TikTok</span></div><a class="item" href="mailto:${EMAIL}?subject=MODEN%20hiring"><b>get in touch ↗</b><span>${EMAIL}</span></a>` },
   about: { k: "get to know me", t: "a little more about me", p: "",
-    h: `<div class="about"><img class="me" src="mel.jpg" alt="Mel Kim" width="560" height="660">
+    h: `<div class="about"><img class="me" src="/mel.jpg" alt="Mel Kim" width="560" height="660">
       <p>I was born in Seoul, grew up in Melbourne, studied law in Philadelphia, and practised in New York, Los Angeles and San Francisco. I'm currently back in Seoul, returning to San Francisco in Q1, 2027.</p>
       <p>I spent seven years as an M&A lawyer at Kirkland & Ellis, Latham & Watkins and Covington & Burling, mostly on ${LAW}.</p>
       <p>I previously built <span class="link" onclick="openCard('soie')">Supersoie</span>, a direct-to-consumer hair accessories line.</p>
@@ -964,7 +964,7 @@ note.addEventListener("pointerenter", () => (noteHold = true)); note.addEventLis
 note.addEventListener("touchstart", () => { noteHold = true; clearTimeout(note.t); note.t = setTimeout(() => (noteHold = false), 4000); }, { passive: true });
 const BILL_LIFT = () => 70 * U;   /* the billboard stands on tall legs so Soie can walk underneath */
 /* Mel on the big screen: tap → photo 1 → photo 2 → back to the links → photo 1 again, and round */
-const SHOTS = ["bb1.jpg", "bb2.jpg"]; let shot = 0, shotT = 0, shotsLocked = false; SHOTS.forEach((src) => { const im = new Image(); im.src = src; });
+const SHOTS = ["/bb1.jpg", "/bb2.jpg"]; let shot = 0, shotT = 0, shotsLocked = false; SHOTS.forEach((src) => { const im = new Image(); im.src = src; });
 function shotsOff() { document.getElementById("bbImg").classList.remove("on"); note.classList.remove("flash"); if (shot >= SHOTS.length) shot = 0; }
 function billboardShow() {
   if (shotsLocked) return; clearTimeout(shotT);
@@ -1120,7 +1120,7 @@ function gGen() {
   G.plats = G.plats.filter((p) => p.x + p.w > G.x - W); G.items = G.items.filter((i) => i.x > G.x - W && !i.got);
 }
 window.openGame = () => { gCount(false); const gs = document.getElementById("gsnd"); if (gs) gs.textContent = soundOn ? "♪ on" : "♪ off"; closeCard(); document.body.classList.add("gaming"); document.getElementById("gcard").classList.remove("show"); gReset(); try { audioInit(); AC.resume(); } catch (e) {} gMusic(false); };
-window.exitGame = () => { GAME = null; gMusic(false); document.body.classList.remove("gaming"); document.getElementById("gcard").classList.remove("show"); prev = performance.now(); };
+window.exitGame = () => { if (GAMEPAGE) { location.href = "/"; return; } GAME = null; gMusic(false); document.body.classList.remove("gaming"); document.getElementById("gcard").classList.remove("show"); prev = performance.now(); };
 window.gameRestart = () => { document.getElementById("gcard").classList.remove("show"); gReset(); GAME.phase = "run"; gsfx("start"); gMusic(true); gCount(true); };
 function gameJump() { const G = GAME; if (!G) return; try { audioInit(); } catch (e) {} if (G.phase === "ready") { G.phase = "run"; gsfx("start"); gMusic(true); gCount(true); return; } if (G.phase !== "run" || G.dying) return;
   if (G.ground || G.coyote > 0) { G.vy = -880 * U; G.jumps = 1; G.ground = false; G.coyote = 0; gsfx("jump"); } else { G.vy = Math.min(G.vy * .3, 0) - 640 * U; G.jumps++; gsfx("jump2"); } }   /* keep tapping to keep her flying */
@@ -1406,4 +1406,8 @@ addEventListener("pointerdown", () => { try { audioInit(); AC.resume(); } catch 
     el.innerHTML = `TOTAL<b class="tt">${(tt + TOTAL_START).toLocaleString()}</b>`; el.classList.add("show"); }
   catch (e) { el.remove(); }   /* if the counter service is down, just hide it */
 })();
+
+/* ---------- www.melk1m.com/games opens straight into the game; "back to the city" goes to the homepage ---------- */
+const GAMEPAGE = /^\/games\/?/.test(location.pathname);
+if (GAMEPAGE) { document.title = "Soie's Rooftop Dash · Mel Kim"; document.body.classList.add("gamepage"); setTimeout(() => openGame(), 60); }
 </script></body></html>
