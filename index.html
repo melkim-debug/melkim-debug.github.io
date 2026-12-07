@@ -96,6 +96,7 @@ body.gaming .top,body.gaming .hero,body.gaming .note,body.gaming .bubble,body.ga
 .gcard.show{max-height:90vh;overflow:auto}.gcard .gname{display:flex;gap:6px;margin:14px 0 0}.gcard .gname input{flex:1;min-width:0;padding:9px 13px;border-radius:99px;border:1px solid rgba(244,236,216,.25);background:rgba(255,255,255,.06);color:#f4ecd8;font:16px Inter,system-ui,sans-serif;outline:none}.gcard .gname input:focus{border-color:#c6dea6}.gcard .gname .go{padding:9px 16px}
 .gcard .saved{margin:12px 0 0;font-size:13px;color:#c6dea6}.gcard .lb{margin:14px 0 0;text-align:left}.gcard .lh{font:600 10.5px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,236,216,.5);text-align:center;margin-bottom:6px}.gcard .le{margin:4px 0;font-size:12.5px;color:rgba(244,236,216,.5);text-align:center}
 .gcard .lb ol{list-style:none;margin:0;padding:0}.gcard .lb li{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:10px;font-size:14px}.gcard .lb li:nth-child(odd){background:rgba(255,255,255,.04)}.gcard .lb li.me{background:rgba(255,111,156,.18);box-shadow:inset 0 0 0 1px rgba(255,143,178,.5)}.gcard .lb .p{width:22px;text-align:center;font-size:13px;color:rgba(244,236,216,.6)}.gcard .lb .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcard .lb .s{font:italic 400 18px "Instrument Serif",Georgia,serif;color:#ffe3ec}
+.gcard .prize{margin:12px 0 0;font:italic 400 24px/1.15 "Instrument Serif",Georgia,serif;color:#ffd36e}.gcard .code{margin:8px auto 0;display:inline-block;padding:6px 14px;border-radius:10px;border:1px dashed #ffd36e;font:700 16px/1 Inter,sans-serif;letter-spacing:.14em;color:#ffe3ec}.gcard .lv a{color:#ffc3d6}
 .gcard .rk{margin:12px 0 0;font:italic 400 22px/1.15 "Instrument Serif",Georgia,serif;color:#f4ecd8}.gcard .rk.off{font:500 12px Inter,sans-serif;color:rgba(244,236,216,.5)}.gcard .rk b{font-weight:400;color:#ffd36e}.gcard .rk span{font:600 10.5px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c6dea6}
 .gcard .lv{margin:0;font-size:12px;color:rgba(244,236,216,.55)}.gcard .gp{margin:12px 0 0;font:600 10.5px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(244,236,216,.45)}.gcard .un{margin:10px 0 0;font-size:14px;color:#ffd36e}.gcard .un.dim{color:rgba(244,236,216,.55)}.gcard .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}.gcard .go{margin:0;cursor:pointer;border:0}.gcard .go.ghost{background:transparent;border:1px solid rgba(244,236,216,.35);color:#f4ecd8}
 .blackout{position:fixed;inset:0;z-index:60;pointer-events:none;background:#000;opacity:0;transition:opacity .35s}.blackout.on{opacity:.96}.blackout.flash{background:#fff;opacity:.55;transition:opacity .4s}
@@ -1102,6 +1103,30 @@ window.gSaveName = async (ev) => { ev.preventDefault(); const f = ev.target, inp
   try { const { list, at } = await lbSave(name, GAME ? GAME.score : 0); lbRender(list, at); const rk = document.getElementById("grk"); if (rk && at >= 0 && !rk.classList.contains("off")) rk.innerHTML = `${["🥇 ", "🥈 ", "🥉 "][at] || ""}you ranked <b>#${at + 1}</b>${at === 0 ? "<br><span>top of the rooftops ✦</span>" : ""}`; f.outerHTML = at >= 0 ? `<p class="saved">you're on the board at #${at + 1} ✦</p>` : `<p class="saved">saved. score more to make the top 10 ✦</p>`; }
   catch (e) { btn.disabled = false; btn.textContent = "try again"; }
   return false; };
+
+/* ---------- back in Seoul: the prize. One free MODEN shampoo at a time: the first winner holds the slot until Mel clears it ---------- */
+async function prizeSlot() { const r = await fetch(`${LBB}/GetValue/${LBK}/mwin`); if (!r.ok) throw 0; const v = unhex(String(await r.text()).replace(/[^0-9a-f]/gi, "")); return v ? v.split("\t") : null; }
+function gWin() { const G = GAME; if (!G) return; const score = G.score; if (score > gBest) { gBest = score; try { localStorage.setItem("soie-best", gBest); } catch (e) {} } secret("dash");
+  const code = "SOIE-" + Math.random().toString(36).slice(2, 6).toUpperCase(), c = document.getElementById("gcard"); G.code = code;
+  c.innerHTML = `<div class="k">soie's rooftop dash</div><h3>you made it back to Seoul ✦</h3><p class="lv">six cities, start to finish. almost nobody does this.</p><p class="sc">${score}<span>you finished the game</span></p>
+    <div id="prize"><p class="un">checking the prize…</p></div><div class="lb" id="glb"><div class="lh">top 10</div><p class="le">loading…</p></div>
+    <div class="row"><button class="go" onclick="gameRestart()">play again</button><button class="go ghost" onclick="exitGame()">back to the city</button></div>`;
+  c.classList.add("show"); lbLoad().then((l) => lbRender(l, -1)).catch(() => {});
+  const pz = document.getElementById("prize"), nm = (() => { try { return (localStorage.getItem("soie-name") || "").replace(/[&<>"']/g, ""); } catch (e) { return ""; } })();
+  prizeSlot().then((w) => {
+    if (w && w[0]) { pz.innerHTML = `<p class="un">the free shampoo was already claimed by someone else. the next one goes up soon ✦</p><form class="gname" onsubmit="return gSaveName(event)"><input maxlength="12" placeholder="your name for the top 10" value="${nm}"><button class="go" type="submit">save</button></form>`; return; }
+    pz.innerHTML = `<p class="prize">🧴 you won a free MODEN shampoo</p><form class="gname" onsubmit="return gClaim(event)"><input maxlength="12" placeholder="your name" value="${nm}" aria-label="your name"><button class="go" type="submit">claim it</button></form>`;
+  }).catch(() => { pz.innerHTML = `<p class="prize">🧴 you won a free MODEN shampoo</p><p class="lv">screenshot this and email mel@cleanlabsinc.com with your code <b>${code}</b></p>`; });
+}
+window.gClaim = async (ev) => { ev.preventDefault(); const f = ev.target, inp = f.querySelector("input"), btn = f.querySelector("button"), name = inp.value.replace(/[\t<>]/g, "").trim().slice(0, 12); if (!name) { inp.focus(); return false; }
+  const code = GAME ? GAME.code : "SOIE"; btn.disabled = true; btn.textContent = "claiming…"; try { localStorage.setItem("soie-name", name); } catch (e) {}
+  try { const w = await prizeSlot(); const pz = document.getElementById("prize");
+    if (w && w[0]) { pz.innerHTML = `<p class="un">so close: someone claimed the shampoo moments ago. the next one goes up soon ✦</p>`; }
+    else { await fetch(`${LBB}/UpdateValue/${LBK}/mwin/${hex(name + "\t" + code + "\t" + Date.now())}`, { method: "POST" });
+      pz.innerHTML = `<p class="prize">🧴 it's yours, ${name.replace(/[&<>"']/g, "")}</p><p class="lv">screenshot this and email <a href="mailto:mel@cleanlabsinc.com?subject=${encodeURIComponent("MODEN shampoo · " + code)}">mel@cleanlabsinc.com</a> with your code</p><p class="code">${code}</p>`; }
+    lbSave(name, GAME ? GAME.score : 0).then(({ list, at }) => lbRender(list, at)).catch(() => {}); }
+  catch (e) { btn.disabled = false; btn.textContent = "try again"; }
+  return false; };
 function gReset() {
   const y0 = H * (mob ? .7 : .68);
   GAME = { phase: "ready", lives: 3, inv: 0, x: 0, y: y0, vy: 0, jumps: 0, ground: true, coyote: 0, dying: 0, pick: 0, score: 0, stage: 0, stageT: 0, stride: 0, plats: [{ x: -W, w: W * 1.6, y: y0, seed: 1 }], items: [], fx: [], stars: Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H * .6, r: Math.random() * 1.4 + .3, p: Math.random() * 6 })) };
@@ -1110,7 +1135,8 @@ function gReset() {
 function gGen() {
   const G = GAME, dist = G.x / U, hard = Math.min(1, dist / 9000);
   while (true) { const last = G.plats[G.plats.length - 1]; if (last.x + last.w > G.x + W * 1.6) break;
-    const gap = (70 + Math.random() * 70) * U * (1 + hard * .6), w = (170 + Math.random() * 230) * U * (1 - hard * .3), y = Math.max(H * .52, Math.min(H * .8, last.y + (Math.random() * 130 - 75) * U));
+    const cs = Math.min(5, Math.floor(dist / 4800)), GAPX = [1, 1.12, 1.25, 1.4, 1.55, 1.75][cs], WX = [1, .92, .82, .7, .58, .46][cs], HX = [1, 1.1, 1.25, 1.4, 1.55, 1.7][cs];   /* each city is harder; by San Francisco it is brutal */
+    const gap = (70 + Math.random() * 70) * U * (1 + hard * .6) * GAPX, w = Math.max(48 * U, (170 + Math.random() * 230) * U * (1 - hard * .3) * WX), y = Math.max(H * .5, Math.min(H * .8, last.y + (Math.random() * 130 - 75) * U * HX));
     const p = { x: last.x + last.w + gap, w, y, seed: Math.random() * 999 }; G.plats.push(p);
     const many = () => Math.max(1, Math.min(5, 1 + Math.floor(dist / 1600 + Math.random() * 1.6)));   /* the further she runs, the bigger the bunches: 2, 3, 4, 5 goguma */
     if (Math.random() < .55) { const n = many(), mx = last.x + last.w + gap / 2, my = Math.min(last.y, y) - 105 * U; for (let k = 0; k < n; k++) { const o = k - (n - 1) / 2; G.items.push({ x: mx + o * 30 * U, y: my + o * o * 7 * U, k: "g" }); } }   /* an arc of goguma over the gap */
@@ -1174,7 +1200,7 @@ function gRescue(G, s, px0, t, dt) {
 function gameFrame(t, dt) {
   const G = GAME; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); const px0 = W * (mob ? .26 : .28);
   if (G.phase === "run") {
-    const dist = G.x / U, v = Math.min(640, 320 + dist * .03) * U * (G.dying ? .15 : 1), py = G.y;
+    const dist = G.x / U, v = Math.min(640, 320 + dist * .03) * [1, 1.08, 1.18, 1.3, 1.45, 1.62][Math.min(5, Math.floor(dist / 4800))] * U * (G.dying ? .15 : 1), py = G.y;
     G.x += v * dt; G.vy += 2400 * U * dt; G.y += G.vy * dt; if (G.y < (mob ? 150 : 140)) { G.y = mob ? 150 : 140; G.vy = Math.max(G.vy, 0); } G.stride += dt * 2.6; G.coyote = Math.max(0, G.coyote - dt);
     const wasGround = G.ground; G.ground = false;
     if (!G.dying) for (const p of G.plats) {
@@ -1182,7 +1208,7 @@ function gameFrame(t, dt) {
       if (G.x + 10 * U >= p.x && G.x - 10 * U <= p.x + p.w && G.vy >= 0 && py <= p.y + 2 && G.y >= p.y) { G.y = p.y; G.vy = 0; G.jumps = 0; G.ground = true; } }
     if (wasGround && !G.ground && G.vy >= 0) G.coyote = .09;
     for (const it of G.items) if (!it.got && Math.hypot(it.x - G.x, it.y - (G.y - 38 * U)) < 36 * U) { it.got = true; G.pick += it.k === "s" ? 25 : 10; gsfx(it.k === "s" ? "star" : "goguma"); G.fx.push({ x: it.x, y: it.y, t: 0, txt: it.k === "s" ? "+25" : "+10" }); }
-    G.score = Math.floor(G.x / U / 40) + G.pick; const st = Math.floor(G.x / U / 4800) % 6; if (st !== G.stage) { G.stage = st; G.stageT = 0; gsfx("stage"); }
+    G.score = Math.floor(G.x / U / 40) + G.pick; if (G.x / U >= 6 * 4800 && !G.won) { G.won = true; G.phase = "won"; gMusic(false); gsfx("unlock"); gsfx("star"); setTimeout(gWin, 900); } const st = Math.floor(G.x / U / 4800) % 6; if (st !== G.stage) { G.stage = st; G.stageT = 0; gsfx("stage"); }
     G.stageT += dt; gGen(); if (G.y > H - 26 * U) { G.lives--; const final = G.lives <= 0; G.phase = "rescue"; gMusic(false); gsfx("angel");
       let tp = null; if (!final) { tp = G.plats.find((p) => p.x + p.w > G.x + 140 * U && p.x + 30 * U > G.x - 60 * U) || G.plats[G.plats.length - 1]; }
       G.rescue = { t: 0, x0: px0, y0: H - 26 * U, final, gx0: G.x, gx1: tp ? Math.max(G.x, tp.x + 40 * U) : G.x, py: tp ? tp.y : 0 };
@@ -1220,8 +1246,8 @@ function gameFrame(t, dt) {
     if (on) { glow("#ff6f9c", 8); ctx.fillStyle = "#ff6f9c"; ctx.fill(); ctx.shadowBlur = 0; } else { ctx.strokeStyle = "rgba(244,236,216,.35)"; ctx.lineWidth = 1.5; ctx.stroke(); } ctx.restore(); }   /* three lives */
   if (G.phase === "ready") { ctx.fillStyle = "rgba(10,8,22,.45)"; ctx.fillRect(0, 0, W, H); ctx.textAlign = "center"; ctx.fillStyle = "#ffe3ec"; glow("#ff6f9c", 14); ctx.font = `italic ${mob ? 34 : 48}px ${SERIF}`; ctx.fillText("soie's rooftop dash", W / 2, H * .36); ctx.shadowBlur = 0;
     ctx.fillStyle = "rgba(244,236,216,.85)"; ctx.font = `${mob ? 13 : 16}px Inter,sans-serif`; ctx.fillText(mob ? "tap to jump · tap again in the air to double jump" : "click or press space to jump · again in the air to double jump", W / 2, H * .36 + 34);
-    ctx.fillText("grab the goguma, reach for the stars ✦  3 lives", W / 2, H * .36 + 58); ctx.fillStyle = "#ffd36e"; ctx.fillText("score 100 to unlock a star", W / 2, H * .36 + 82); if (gPlayed !== null) { ctx.fillStyle = "rgba(244,236,216,.55)"; ctx.font = `600 ${mob ? 10 : 11}px Inter,sans-serif`; if ("letterSpacing" in ctx) ctx.letterSpacing = "2px"; ctx.fillText(`${gPlayed.toLocaleString()} ${gPlayed === 1 ? "GAME" : "GAMES"} PLAYED`, W / 2, H * .36 + 160); if ("letterSpacing" in ctx) ctx.letterSpacing = "0px"; }
-        ctx.fillStyle = "#c6dea6"; ctx.font = `600 ${mob ? 13 : 14}px Inter,sans-serif`; ctx.globalAlpha = .55 + .45 * Math.sin(t * 4); ctx.fillText(mob ? "TAP TO START" : "CLICK OR PRESS SPACE TO START", W / 2, H * .36 + 124); ctx.globalAlpha = 1; }
+    ctx.fillText("grab the goguma, reach for the stars ✦  3 lives", W / 2, H * .36 + 58); ctx.fillStyle = "#ffd36e"; ctx.fillText("score 100 to unlock a star", W / 2, H * .36 + 82); ctx.fillStyle = "#ffc3d6"; ctx.fillText(mob ? "make it back to Seoul: win a free MODEN shampoo 🧴" : "make it all the way back to Seoul and win a free MODEN shampoo 🧴", W / 2, H * .36 + 106); if (gPlayed !== null) { ctx.fillStyle = "rgba(244,236,216,.55)"; ctx.font = `600 ${mob ? 10 : 11}px Inter,sans-serif`; if ("letterSpacing" in ctx) ctx.letterSpacing = "2px"; ctx.fillText(`${gPlayed.toLocaleString()} ${gPlayed === 1 ? "GAME" : "GAMES"} PLAYED`, W / 2, H * .36 + 180); if ("letterSpacing" in ctx) ctx.letterSpacing = "0px"; }
+        ctx.fillStyle = "#c6dea6"; ctx.font = `600 ${mob ? 13 : 14}px Inter,sans-serif`; ctx.globalAlpha = .55 + .45 * Math.sin(t * 4); ctx.fillText(mob ? "TAP TO START" : "CLICK OR PRESS SPACE TO START", W / 2, H * .36 + 146); ctx.globalAlpha = 1; }
 }
 
 /* ---------- the MODEN finale: lights out across the city, a beat of darkness, then fireworks everywhere and every window lit ---------- */
